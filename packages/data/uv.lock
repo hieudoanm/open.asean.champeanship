@@ -3,6 +3,6 @@ revision = 5
 requires-python = ">=3.12"
 
 [[package]]
-name = "open-asean-champeanship-data"
+name = "open-asean-championship-data"
 version = "0.1.0"
 source = { virtual = "." }

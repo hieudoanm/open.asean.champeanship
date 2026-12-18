@@ -1,8 +1,8 @@
 {
-  "name": "@open.asean.champeanship/workspace",
+  "name": "@open.asean.championship/workspace",
   "version": "0.0.1",
   "private": true,
-  "description": "open.asean.champeanship \u2014 deterministic ASEAN football championship simulator",
+  "description": "open.asean.championship \u2014 deterministic ASEAN football championship simulator",
   "license": "MIT",
   "author": {
     "name": "hieudoanm",

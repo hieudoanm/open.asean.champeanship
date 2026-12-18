@@ -15,7 +15,7 @@ import {
   type LeaguePhaseCupTournament,
   type LeaguePhaseLeg,
   type LeaguePhaseTie
-} from '@open.asean.champeanship/simulation';
+} from '@open.asean.championship/simulation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   PiArrowCounterClockwise,

@@ -4,7 +4,7 @@ import {
   SINGLE_CUP_ROUND_SEQUENCE,
   createCup,
   type CupTournament
-} from '@open.asean.champeanship/simulation';
+} from '@open.asean.championship/simulation';
 import CupShell, { CupMatchCard, CupRoundColumn } from './CupShell';
 
 const STORAGE_KEY = 'asean-cup-v2';

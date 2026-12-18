@@ -8,7 +8,7 @@ import {
   simulateLeagueRound,
   simulateWholeLeague,
   type LeagueTournament
-} from '@open.asean.champeanship/simulation';
+} from '@open.asean.championship/simulation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   PiArrowCounterClockwise,

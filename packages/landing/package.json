@@ -1,5 +1,5 @@
 {
-  "name": "@open.asean.champeanship/landing",
+  "name": "@open.asean.championship/landing",
   "version": "0.0.1",
   "private": true,
   "description": "Static ASEAN championship simulator site",
@@ -7,20 +7,20 @@
   "packageManager": "pnpm@12.28.0",
   "scripts": {
     "dev": "pnpm run sync:data && next dev",
-    "predev": "pnpm --filter @open.asean.champeanship/simulation build",
+    "predev": "pnpm --filter @open.asean.championship/simulation build",
     "build": "pnpm run sync:data && next build",
-    "prebuild": "pnpm --filter @open.asean.champeanship/simulation build",
+    "prebuild": "pnpm --filter @open.asean.championship/simulation build",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "pretypecheck": "pnpm --filter @open.asean.champeanship/simulation build",
+    "pretypecheck": "pnpm --filter @open.asean.championship/simulation build",
     "test": "vitest run --passWithNoTests",
-    "pretest": "pnpm --filter @open.asean.champeanship/simulation build",
+    "pretest": "pnpm --filter @open.asean.championship/simulation build",
     "test:coverage": "vitest run --coverage --passWithNoTests",
     "sync:data": "node scripts/sync-data.mjs",
     "test:e2e": "playwright test"
   },
   "dependencies": {
-    "@open.asean.champeanship/simulation": "workspace:*",
+    "@open.asean.championship/simulation": "workspace:*",
     "daisyui": "5.8.3",
     "next": "16.5.3",
     "react": "19.3.1",

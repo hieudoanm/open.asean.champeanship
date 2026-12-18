@@ -14,7 +14,7 @@ import {
   type CupMatch,
   type CupRound,
   type CupTournament
-} from '@open.asean.champeanship/simulation';
+} from '@open.asean.championship/simulation';
 import type { ReactNode } from 'react';
 import { flagEmoji } from '@/lib/flags';
 import { useEffect, useRef, useState } from 'react';

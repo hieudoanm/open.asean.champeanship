@@ -1,6 +1,6 @@
 # assets/
 
-Canonical branding for **open.asean.champeanship** — open, machine-readable data for the ASEAN championship simulator.
+Canonical branding for **open.asean.championship** — open, machine-readable data for the ASEAN championship simulator.
 
 ## Layout
 

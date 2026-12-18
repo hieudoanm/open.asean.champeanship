@@ -39,7 +39,7 @@ End-to-end against the static build:
 5. `/simulation/cup/league` — "Simulate league phase" then knockout →
    champion shown.
 
-Run: `pnpm --filter @open.asean.champeanship/landing test:e2e`
+Run: `pnpm --filter @open.asean.championship/landing test:e2e`
 (requires `pnpm build` first or the Playwright webServer config).
 
 ## Data pipeline

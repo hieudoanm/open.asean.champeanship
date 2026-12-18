@@ -257,7 +257,7 @@ importers:
 
   packages/landing:
     dependencies:
-      '@open.asean.champeanship/simulation':
+      '@open.asean.championship/simulation':
         specifier: workspace:*
         version: link:../simulation
       daisyui:

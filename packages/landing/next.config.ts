@@ -12,8 +12,8 @@ const nextConfig: NextConfig = {
   },
   output: 'export',
   trailingSlash: true,
-  basePath: NODE_ENV === 'production' ? '/open.asean.champeanship' : '',
-  assetPrefix: NODE_ENV === 'production' ? '/open.asean.champeanship' : '',
+  basePath: NODE_ENV === 'production' ? '/open.asean.championship' : '',
+  assetPrefix: NODE_ENV === 'production' ? '/open.asean.championship' : '',
   images: { unoptimized: true }
 };
 

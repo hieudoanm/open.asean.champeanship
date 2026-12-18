@@ -4,7 +4,7 @@ import {
   leagueInfo,
   leagueStandings,
   type LeagueTournament
-} from '@open.asean.champeanship/simulation';
+} from '@open.asean.championship/simulation';
 import { useState } from 'react';
 import { flagEmoji } from '@/lib/flags';
 
