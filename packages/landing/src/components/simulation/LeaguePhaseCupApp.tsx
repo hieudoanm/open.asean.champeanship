@@ -206,11 +206,8 @@ export default function LeaguePhaseCupApp() {
           {score.main}
         </span>
         {(score.extraTime || score.penalties) && (
-          <span className="flex items-center gap-1 font-mono text-[11px] font-semibold whitespace-nowrap">
+          <span className="flex flex-col items-center gap-0.5 font-mono text-[11px] font-semibold">
             {score.extraTime && <span>ET {score.extraTime}</span>}
-            {score.extraTime && score.penalties && (
-              <span className="text-base-content/40">·</span>
-            )}
             {score.penalties && (
               <span className="text-base-content/60">
                 Pens {score.penalties}
