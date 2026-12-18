@@ -1,0 +1,584 @@
+import { describe, expect, it } from 'vitest';
+import {
+  ASEAN_LEAGUE_MATCHES,
+  createLeaguePhaseCup,
+  createTopEight,
+  simulateEntireTopEight,
+  simulateTopEightFinalMatch,
+  topEightInfo,
+  leaguePhaseCupInfo,
+  leaguePhaseGroups,
+  simulateLeaguePhaseLeg,
+  simulateWholeLeaguePhase,
+  simulateEntireLeaguePhaseKnockout,
+  ASEAN_LEAGUE_ROUNDS,
+  ASEAN_TEAM_COUNT,
+  ASEAN_TEAMS,
+  createCup,
+  createDoubleEliminationCup,
+  createLeague,
+  createTieredLeague,
+  cupInfo,
+  leagueInfo,
+  leagueStandings,
+  ratingsFor,
+  roundRobinSchedule,
+  simulateCupMatch,
+  simulateLeagueMatch,
+  simulateWholeCup,
+  simulateWholeLeague,
+  simulateWholeTieredLeague,
+  tieredLeagueInfo,
+  type LeagueTournament
+} from '../src/index.js';
+
+describe('ASEAN ranking snapshot', () => {
+  it('contains exactly the 11 ASEAN associations ordered by FIFA rank', () => {
+    expect(ASEAN_TEAMS).toHaveLength(ASEAN_TEAM_COUNT);
+    expect(ASEAN_TEAMS.map((team) => team.name)).toEqual([
+      'Thailand',
+      'Vietnam',
+      'Indonesia',
+      'Malaysia',
+      'Philippines',
+      'Singapore',
+      'Myanmar',
+      'Cambodia',
+      'Laos',
+      'Brunei',
+      'Timor-Leste'
+    ]);
+    for (let index = 1; index < ASEAN_TEAMS.length; index += 1) {
+      expect(ASEAN_TEAMS[index].fifaRank).toBeGreaterThan(
+        ASEAN_TEAMS[index - 1].fifaRank
+      );
+    }
+  });
+
+  it('derives stronger ratings for stronger-ranked ASEAN teams', () => {
+    expect(ratingsFor(ASEAN_TEAMS[0]).overall).toBeGreaterThan(
+      ratingsFor(ASEAN_TEAMS[10]).overall
+    );
+  });
+});
+
+describe('round-robin league', () => {
+  it('creates 11 rounds, 55 matches, one bye per round and every pair once', () => {
+    const league = createLeague('test-league');
+    expect(league.rounds).toHaveLength(ASEAN_LEAGUE_ROUNDS);
+    expect(league.rounds.flatMap((round) => round.matches)).toHaveLength(
+      ASEAN_LEAGUE_MATCHES
+    );
+    expect(new Set(league.rounds.map((round) => round.byeTeamId)).size).toBe(
+      ASEAN_TEAM_COUNT
+    );
+
+    const pairings = new Set<string>();
+    const appearances = new Map<string, number>();
+    for (const round of league.rounds) {
+      const roundTeams = new Set<string>();
+      for (const match of round.matches) {
+        const key = [match.firstTeamId, match.secondTeamId].sort().join(':');
+        expect(pairings.has(key)).toBe(false);
+        pairings.add(key);
+        expect(roundTeams.has(match.firstTeamId)).toBe(false);
+        expect(roundTeams.has(match.secondTeamId)).toBe(false);
+        roundTeams.add(match.firstTeamId);
+        roundTeams.add(match.secondTeamId);
+        appearances.set(
+          match.firstTeamId,
+          (appearances.get(match.firstTeamId) ?? 0) + 1
+        );
+        appearances.set(
+          match.secondTeamId,
+          (appearances.get(match.secondTeamId) ?? 0) + 1
+        );
+      }
+      expect(roundTeams.size).toBe(10);
+      expect(round.byeTeamId).toBeDefined();
+      expect(roundTeams.has(round.byeTeamId as string)).toBe(false);
+    }
+    expect(pairings.size).toBe(ASEAN_LEAGUE_MATCHES);
+    for (const team of ASEAN_TEAMS) {
+      expect(appearances.get(team.id)).toBe(10);
+    }
+  });
+
+  it('supports even and odd round-robin sizes', () => {
+    const even = roundRobinSchedule(6);
+    expect(even).toHaveLength(5);
+    expect(even.every((round) => round.matches.length === 3)).toBe(true);
+    expect(even.every((round) => round.bye === null)).toBe(true);
+
+    const odd = roundRobinSchedule(5);
+    expect(odd).toHaveLength(5);
+    expect(odd.every((round) => round.matches.length === 2)).toBe(true);
+    expect(new Set(odd.map((round) => round.bye)).size).toBe(5);
+    expect(() => roundRobinSchedule(1)).toThrow(/at least two teams/);
+  });
+
+  it('is deterministic for the same seed', () => {
+    const first = simulateWholeLeague(createLeague('repeatable'));
+    const second = simulateWholeLeague(createLeague('repeatable'));
+    expect(first).toEqual(second);
+  });
+
+  it('simulates individual matches once and computes a complete table', () => {
+    let league = createLeague('manual-step');
+    league = simulateLeagueMatch(league, 0, 0);
+    const afterOne = league.rounds[0].matches[0];
+    expect(afterOne.firstGoals).not.toBeNull();
+    expect(simulateLeagueMatch(league, 0, 0)).toBe(league);
+
+    league = simulateWholeLeague(league);
+    const info = leagueInfo(league);
+    expect(info.complete).toBe(true);
+    expect(info.matchesPlayed).toBe(ASEAN_LEAGUE_MATCHES);
+    expect(info.championTeamId).toBeDefined();
+
+    const table = leagueStandings(league);
+    expect(table.every((row) => row.played === 10)).toBe(true);
+    expect(table.reduce((sum, row) => sum + row.played, 0)).toBe(
+      ASEAN_LEAGUE_MATCHES * 2
+    );
+    expect(table[0].rank).toBe(1);
+    expect(table[10].rank).toBe(11);
+  });
+});
+
+describe('tiered league', () => {
+  it('splits ASEAN into a top-six tier 1 and bottom-five tier 2', () => {
+    const tiered = createTieredLeague('tier-split');
+    expect(tiered.tier1.teams.map((team) => team.id)).toEqual(
+      ASEAN_TEAMS.slice(0, 6).map((team) => team.id)
+    );
+    expect(tiered.tier2.teams.map((team) => team.id)).toEqual(
+      ASEAN_TEAMS.slice(6).map((team) => team.id)
+    );
+    expect(tiered.tier1.rounds).toHaveLength(10);
+    expect(tiered.tier2.rounds).toHaveLength(10);
+    expect(tiered.tier1.rounds.flatMap((round) => round.matches)).toHaveLength(
+      30
+    );
+    expect(tiered.tier2.rounds.flatMap((round) => round.matches)).toHaveLength(
+      20
+    );
+    expect(
+      tiered.tier1.rounds.every((round) => round.byeTeamId === undefined)
+    ).toBe(true);
+    expect(
+      new Set(tiered.tier2.rounds.map((round) => round.byeTeamId)).size
+    ).toBe(5);
+  });
+
+  it('plays every pair twice within each tier', () => {
+    const tiered = createTieredLeague('tier-fixtures');
+    for (const league of [tiered.tier1, tiered.tier2]) {
+      const pairCounts = new Map<string, number>();
+      const appearances = new Map<string, number>();
+      for (const round of league.rounds) {
+        const roundTeams = new Set<string>();
+        for (const match of round.matches) {
+          const key = [match.firstTeamId, match.secondTeamId].sort().join(':');
+          pairCounts.set(key, (pairCounts.get(key) ?? 0) + 1);
+          expect(roundTeams.has(match.firstTeamId)).toBe(false);
+          expect(roundTeams.has(match.secondTeamId)).toBe(false);
+          roundTeams.add(match.firstTeamId);
+          roundTeams.add(match.secondTeamId);
+          appearances.set(
+            match.firstTeamId,
+            (appearances.get(match.firstTeamId) ?? 0) + 1
+          );
+          appearances.set(
+            match.secondTeamId,
+            (appearances.get(match.secondTeamId) ?? 0) + 1
+          );
+        }
+      }
+      const pairs = (league.teams.length * (league.teams.length - 1)) / 2;
+      expect(pairCounts.size).toBe(pairs);
+      for (const count of pairCounts.values()) expect(count).toBe(2);
+      for (const team of league.teams) {
+        expect(appearances.get(team.id)).toBe(2 * (league.teams.length - 1));
+      }
+    }
+  });
+
+  it('simulates both tiers deterministically to completion', () => {
+    const first = simulateWholeTieredLeague(
+      createTieredLeague('repeatable-tiered')
+    );
+    const second = simulateWholeTieredLeague(
+      createTieredLeague('repeatable-tiered')
+    );
+    expect(first).toEqual(second);
+
+    const info = tieredLeagueInfo(first);
+    expect(info.complete).toBe(true);
+    expect(info.matchesPlayed).toBe(50);
+    expect(info.matchesTotal).toBe(50);
+    expect(info.championTeamId).toBeDefined();
+    expect(info.tier2WinnerTeamId).toBeDefined();
+    expect(leagueStandings(first.tier1).every((row) => row.played === 10)).toBe(
+      true
+    );
+    expect(leagueStandings(first.tier2).every((row) => row.played === 8)).toBe(
+      true
+    );
+  });
+});
+
+describe('full cup', () => {
+  it('gives the top five teams byes and pairs seeds 6–11 in the preliminary round', () => {
+    const cup = createCup('test-cup');
+    const preliminaries = cup.rounds.PRELIMINARY.map((id) => cup.matches[id]);
+    expect(preliminaries).toHaveLength(3);
+    expect(preliminaries[0].firstTeamId).toBe(ASEAN_TEAMS[5].id);
+    expect(preliminaries[0].secondTeamId).toBe(ASEAN_TEAMS[10].id);
+    expect(preliminaries[1].firstTeamId).toBe(ASEAN_TEAMS[6].id);
+    expect(preliminaries[1].secondTeamId).toBe(ASEAN_TEAMS[9].id);
+    expect(preliminaries[2].firstTeamId).toBe(ASEAN_TEAMS[7].id);
+    expect(preliminaries[2].secondTeamId).toBe(ASEAN_TEAMS[8].id);
+
+    const preliminaryTeams = new Set(
+      preliminaries.flatMap((match) => [match.firstTeamId, match.secondTeamId])
+    );
+    for (const team of ASEAN_TEAMS.slice(0, 5))
+      expect(preliminaryTeams.has(team.id)).toBe(false);
+    expect(cup.matches['cup-qf-2'].firstTeamId).toBe(ASEAN_TEAMS[3].id);
+    expect(cup.matches['cup-qf-2'].secondTeamId).toBe(ASEAN_TEAMS[4].id);
+  });
+
+  it('creates a ten-match single-elimination cup shell', () => {
+    const cup = createCup('shell');
+    expect(cup.rounds.PRELIMINARY).toHaveLength(3);
+    expect(cup.rounds.QUARTER_FINALS).toHaveLength(4);
+    expect(cup.rounds.SEMI_FINALS).toHaveLength(2);
+    expect(cup.rounds.FINAL).toHaveLength(1);
+    expect(Object.keys(cup.matches)).toHaveLength(10);
+  });
+
+  it('is deterministic and advances winners through the complete bracket', () => {
+    const first = simulateWholeCup(createCup('repeatable-cup'));
+    const second = simulateWholeCup(createCup('repeatable-cup'));
+    expect(first).toEqual(second);
+
+    const info = cupInfo(first);
+    expect(info.complete).toBe(true);
+    expect(info.matchesPlayed).toBe(10);
+    expect(info.championTeamId).toBeDefined();
+    expect(
+      Object.values(first.matches).every(
+        (match) => match.status === 'COMPLETED'
+      )
+    ).toBe(true);
+    expect(
+      Object.values(first.matches).every((match) => match.winnerTeamId)
+    ).toBe(true);
+
+    const final = first.matches['cup-f-1'];
+    expect(final.firstTeamId).toBeDefined();
+    expect(final.secondTeamId).toBeDefined();
+    expect(first.championTeamId).toBe(final.winnerTeamId);
+  });
+
+  it('propagates preliminary winners into seeded quarter-final slots', () => {
+    let cup = createCup('advancement');
+    for (const matchId of cup.rounds.PRELIMINARY)
+      cup = simulateCupMatch(cup, matchId);
+    expect(cup.matches['cup-qf-4'].secondTeamId).toBe(
+      cup.matches['cup-p-1'].winnerTeamId
+    );
+    expect(cup.matches['cup-qf-3'].secondTeamId).toBe(
+      cup.matches['cup-p-2'].winnerTeamId
+    );
+    expect(cup.matches['cup-qf-1'].secondTeamId).toBe(
+      cup.matches['cup-p-3'].winnerTeamId
+    );
+    for (const matchId of cup.rounds.QUARTER_FINALS) {
+      expect(cup.matches[matchId].firstTeamId).toBeDefined();
+      expect(cup.matches[matchId].secondTeamId).toBeDefined();
+    }
+  });
+});
+
+describe('double-elimination cup', () => {
+  const loserOf = (match: {
+    firstTeamId?: string;
+    secondTeamId?: string;
+    winnerTeamId?: string;
+  }): string | undefined =>
+    match.winnerTeamId === match.firstTeamId
+      ? match.secondTeamId
+      : match.firstTeamId;
+
+  it('creates a winners bracket plus a losers bracket fed only from quarter-finals', () => {
+    const cup = createDoubleEliminationCup('double-shell');
+    expect(cup.format).toBe('DOUBLE_ELIMINATION_CUP');
+    expect(cup.rounds.PRELIMINARY).toHaveLength(3);
+    expect(cup.rounds.QUARTER_FINALS).toHaveLength(4);
+    expect(cup.rounds.SEMI_FINALS).toHaveLength(2);
+    expect(cup.rounds.WINNERS_FINAL).toHaveLength(1);
+    expect(cup.rounds.LOSERS_ROUND_1).toHaveLength(2);
+    expect(cup.rounds.LOSERS_ROUND_2).toHaveLength(2);
+    expect(cup.rounds.LOSERS_ROUND_3).toHaveLength(1);
+    expect(cup.rounds.LOSERS_FINAL).toHaveLength(1);
+    expect(cup.rounds.GRAND_FINAL).toHaveLength(1);
+    expect(cup.rounds.BRACKET_RESET).toHaveLength(1);
+    expect(Object.keys(cup.matches)).toHaveLength(18);
+    expect(cup.matches['cup-reset-1'].status).toBe('NOT_REQUIRED');
+    expect(cupInfo(cup).matchesTotal).toBe(17);
+  });
+
+  it('keeps the preliminary round single-elimination and drops quarter-final losers into the losers bracket', () => {
+    let cup = createDoubleEliminationCup('double-advancement');
+    for (const matchId of cup.rounds.PRELIMINARY)
+      cup = simulateCupMatch(cup, matchId);
+
+    // Preliminary losers are eliminated — no losers-bracket slot is filled yet.
+    expect(cup.matches['cup-lr1-1'].firstTeamId).toBeUndefined();
+    expect(cup.matches['cup-lr1-2'].firstTeamId).toBeUndefined();
+    expect(cup.matches['cup-lf-1'].firstTeamId).toBeUndefined();
+
+    for (const matchId of cup.rounds.QUARTER_FINALS)
+      cup = simulateCupMatch(cup, matchId);
+
+    expect(cup.matches['cup-lr1-1'].firstTeamId).toBe(
+      loserOf(cup.matches['cup-qf-1'])
+    );
+    expect(cup.matches['cup-lr1-1'].secondTeamId).toBe(
+      loserOf(cup.matches['cup-qf-2'])
+    );
+    expect(cup.matches['cup-lr1-2'].firstTeamId).toBe(
+      loserOf(cup.matches['cup-qf-3'])
+    );
+    expect(cup.matches['cup-lr1-2'].secondTeamId).toBe(
+      loserOf(cup.matches['cup-qf-4'])
+    );
+    expect(cup.matches['cup-qf-4'].secondTeamId).toBe(
+      cup.matches['cup-p-1'].winnerTeamId
+    );
+  });
+
+  it('completes deterministically: preliminary losers exit after one loss, everyone else eliminated after two', () => {
+    for (const seed of [
+      'double-repeatable',
+      'double-reset-audit-2',
+      'double-reset-audit-7',
+      'double-reset-audit-17'
+    ]) {
+      const first = simulateWholeCup(createDoubleEliminationCup(seed));
+      const second = simulateWholeCup(createDoubleEliminationCup(seed));
+      expect(first).toEqual(second);
+
+      const info = cupInfo(first);
+      expect(info.complete).toBe(true);
+      expect(info.matchesPlayed).toBe(info.matchesTotal);
+      expect([17, 18]).toContain(info.matchesTotal);
+      expect(info.championTeamId).toBeDefined();
+
+      const losses = new Map<string, number>();
+      for (const match of Object.values(first.matches)) {
+        if (match.status !== 'COMPLETED') continue;
+        const loser = loserOf(match);
+        expect(loser).toBeDefined();
+        losses.set(loser as string, (losses.get(loser as string) ?? 0) + 1);
+      }
+      const prelimLosers = new Set(
+        ['cup-p-1', 'cup-p-2', 'cup-p-3'].map(
+          (id) => loserOf(first.matches[id] as never) as string
+        )
+      );
+      for (const [teamId, count] of losses) {
+        if (teamId === first.championTeamId) continue;
+        expect(count).toBe(prelimLosers.has(teamId) ? 1 : 2);
+      }
+      expect(
+        losses.get(first.championTeamId as string) ?? 0
+      ).toBeLessThanOrEqual(1);
+
+      const grandFinal = first.matches['cup-gf-1'];
+      const winnersFinal = first.matches['cup-wf-1'];
+      const reset = first.matches['cup-reset-1'];
+      if (grandFinal.winnerTeamId === winnersFinal.winnerTeamId) {
+        expect(reset.status).toBe('NOT_REQUIRED');
+        expect(info.matchesTotal).toBe(17);
+        expect(first.championTeamId).toBe(grandFinal.winnerTeamId);
+      } else {
+        expect(reset.status).toBe('COMPLETED');
+        expect(info.matchesTotal).toBe(18);
+        expect(first.championTeamId).toBe(reset.winnerTeamId);
+      }
+    }
+  });
+});
+
+describe('top eight', () => {
+  it('auto-qualifies ranks 1–7 and stages a 4-team playoff for the eighth spot', () => {
+    const tournament = createTopEight('top8-shell');
+    expect(tournament.format).toBe('TOP_EIGHT');
+    expect(tournament.autoQualified).toHaveLength(7);
+    expect(tournament.autoQualified.map((team) => team.id)).toEqual(
+      ASEAN_TEAMS.slice(0, 7).map((team) => team.id)
+    );
+    expect(tournament.playoff.teams).toHaveLength(4);
+    expect(tournament.playoff.teams.map((team) => team.id)).toEqual(
+      ASEAN_TEAMS.slice(7).map((team) => team.id)
+    );
+    expect(tournament.playoff.rounds).toHaveLength(3);
+    expect(
+      tournament.playoff.rounds.flatMap((round) => round.matches)
+    ).toHaveLength(6);
+    expect(tournament.final).toBeUndefined();
+  });
+
+  it('builds an 8-team single round-robin final once the playoff completes', () => {
+    const tournament = simulateEntireTopEight(createTopEight('top8-run'));
+    const second = simulateEntireTopEight(createTopEight('top8-run'));
+    expect(tournament).toEqual(second);
+
+    const info = topEightInfo(tournament);
+    expect(info.playoff.complete).toBe(true);
+    expect(info.qualifiedCount).toBe(8);
+    expect(info.finalStarted).toBe(true);
+    expect(info.complete).toBe(true);
+
+    // The final fields all eight qualifiers including the playoff winner.
+    expect(tournament.final?.teams).toHaveLength(8);
+    expect(tournament.final?.teams.map((team) => team.id)).toContain(
+      tournament.playoffWinnerTeamId
+    );
+    expect(tournament.final?.rounds).toHaveLength(7);
+    expect(
+      tournament.final?.rounds.flatMap((round) => round.matches)
+    ).toHaveLength(28);
+    expect(info.championTeamId).toBe(
+      leagueStandings(tournament.final as LeagueTournament)[0].teamId
+    );
+    expect(tournament.championTeamId).toBe(info.championTeamId);
+  });
+
+  it('cannot simulate final matches before the playoff finishes', () => {
+    const tournament = createTopEight('top8-early');
+    const after = simulateTopEightFinalMatch(tournament, 0, 0);
+    expect(after.final).toBeUndefined();
+    expect(after).toEqual(tournament);
+  });
+});
+
+describe('league-phase cup', () => {
+  it('fields 11 ASEAN teams plus the invited guest in two groups of six', () => {
+    const cup = createLeaguePhaseCup('lp-shell');
+    expect(cup.format).toBe('LEAGUE_PHASE_CUP');
+    expect(cup.teams).toHaveLength(12);
+    expect(cup.teams[0]?.name).toBe('Australia');
+    expect(cup.league.rounds).toHaveLength(5);
+    expect(cup.league.rounds.flatMap((round) => round.matches)).toHaveLength(
+      30
+    );
+
+    const groups = leaguePhaseGroups(cup.teams);
+    expect(groups.map((group) => group.teams)).toSatisfy(
+      (entries: unknown[][]) => entries.every((entry) => entry.length === 6)
+    );
+    const groupOf = new Map(
+      groups.flatMap((group) =>
+        group.teams.map((team) => [team.id, group.id] as const)
+      )
+    );
+    const matches = cup.league.rounds.flatMap((round) => round.matches);
+    expect(
+      matches.every(
+        (match) =>
+          groupOf.get(match.firstTeamId) === groupOf.get(match.secondTeamId)
+      )
+    ).toBe(true);
+    for (const team of cup.teams) {
+      const opponents = new Set(
+        matches.flatMap((match) =>
+          match.firstTeamId === team.id
+            ? [match.secondTeamId]
+            : match.secondTeamId === team.id
+              ? [match.firstTeamId]
+              : []
+        )
+      );
+      expect(opponents.size).toBe(5);
+    }
+    expect(cup.ties.map((tie) => tie.id)).toEqual([
+      'playoff-1',
+      'playoff-2',
+      'sf-1',
+      'sf-2',
+      'final'
+    ]);
+    expect(cup.ties.every((tie) => tie.legs.length === 1)).toBe(true);
+  });
+
+  it('advances through one-legged playoffs and semis to a neutral final', () => {
+    const cup = simulateWholeLeaguePhase(createLeaguePhaseCup('lp-run'));
+    expect(leagueInfo(cup.league).complete).toBe(true);
+    const top = leagueStandings(cup.league)
+      .slice(0, 6)
+      .map((row) => row.teamId);
+    const byId = new Map(cup.ties.map((tie) => [tie.id, tie]));
+
+    // Ranks 3v6 and 4v5 contest one-off playoffs for the semi-final places.
+    expect(byId.get('playoff-1')?.legs[0].firstTeamId).toBe(top[2]);
+    expect(byId.get('playoff-1')?.legs[0].secondTeamId).toBe(top[5]);
+    expect(byId.get('playoff-2')?.legs[0].firstTeamId).toBe(top[3]);
+    expect(byId.get('playoff-2')?.legs[0].secondTeamId).toBe(top[4]);
+
+    // Play the playoffs, then both one-legged semis, then the final.
+    let next = cup;
+    for (const tieId of ['playoff-1', 'playoff-2']) {
+      next = simulateLeaguePhaseLeg(next, tieId, 0);
+    }
+    const playoff1 = next.ties.find((tie) => tie.id === 'playoff-1');
+    const playoff2 = next.ties.find((tie) => tie.id === 'playoff-2');
+    expect(playoff1?.winnerTeamId).toBeDefined();
+    expect(playoff2?.winnerTeamId).toBeDefined();
+    expect(
+      next.ties.find((tie) => tie.id === 'sf-1')?.legs[0].firstTeamId
+    ).toBe(top[0]);
+    expect(
+      next.ties.find((tie) => tie.id === 'sf-1')?.legs[0].secondTeamId
+    ).toBe(playoff2?.winnerTeamId);
+    expect(
+      next.ties.find((tie) => tie.id === 'sf-2')?.legs[0].firstTeamId
+    ).toBe(top[1]);
+    expect(
+      next.ties.find((tie) => tie.id === 'sf-2')?.legs[0].secondTeamId
+    ).toBe(playoff1?.winnerTeamId);
+
+    for (const tieId of ['sf-1', 'sf-2']) {
+      next = simulateLeaguePhaseLeg(next, tieId, 0);
+    }
+    const semis = next.ties.filter((tie) => tie.id.startsWith('sf-'));
+    for (const tie of semis) {
+      expect(tie.winnerTeamId).toBeDefined();
+    }
+    const finalTie = next.ties.find((tie) => tie.id === 'final');
+    expect(finalTie?.legs[0].firstTeamId).toBe(semis[0].winnerTeamId);
+    expect(finalTie?.legs[0].secondTeamId).toBe(semis[1].winnerTeamId);
+
+    next = simulateLeaguePhaseLeg(next, 'final', 0);
+    const decidedFinal = next.ties.find((tie) => tie.id === 'final');
+    const info = leaguePhaseCupInfo(next);
+    expect(info.complete).toBe(true);
+    expect(info.legsPlayed).toBe(5);
+    expect(info.legsTotal).toBe(5);
+    expect(next.championTeamId).toBe(decidedFinal?.winnerTeamId);
+    expect(decidedFinal?.legs[0].firstTeamId).not.toBe(
+      decidedFinal?.legs[0].secondTeamId
+    );
+  });
+
+  it('is deterministic for the same seed', () => {
+    const run = () =>
+      simulateEntireLeaguePhaseKnockout(
+        simulateWholeLeaguePhase(createLeaguePhaseCup('lp-det'))
+      );
+    expect(run()).toEqual(run());
+  });
+});

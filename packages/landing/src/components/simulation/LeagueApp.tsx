@@ -1,0 +1,217 @@
+'use client';
+
+import {
+  createLeague,
+  DEFAULT_MATCH_VARIANCE,
+  leagueInfo,
+  simulateLeagueMatch,
+  simulateLeagueRound,
+  simulateWholeLeague,
+  type LeagueTournament
+} from '@open.asean.champeanship/simulation';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  PiArrowCounterClockwise,
+  PiDiceFive,
+  PiDownloadSimple,
+  PiFastForward,
+  PiPlay,
+  PiUploadSimple
+} from 'react-icons/pi';
+import LeaguePanel from './LeaguePanel';
+
+const STORAGE_KEY = 'asean-league-v2';
+const DEFAULT_SEED = 'asean-league-2026';
+
+const randomSeed = () =>
+  `asean-${Date.now().toString(36)}-${Math.floor(Math.random() * 1e6).toString(36)}`;
+
+export default function LeagueApp() {
+  const [league, setLeague] = useState<LeagueTournament | null>(null);
+  const [seed, setSeed] = useState(DEFAULT_SEED);
+  const [variance, setVariance] = useState(DEFAULT_MATCH_VARIANCE);
+  const [error, setError] = useState<string | null>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        setLeague(
+          saved
+            ? (JSON.parse(saved) as LeagueTournament)
+            : createLeague(DEFAULT_SEED)
+        );
+      } catch {
+        setLeague(createLeague(DEFAULT_SEED));
+      }
+    }, 0);
+    return () => clearTimeout(timer);
+  }, []);
+
+  useEffect(() => {
+    if (!league) return;
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(league));
+    } catch {
+      // Storage can be unavailable in private browsing; simulation still works.
+    }
+  }, [league]);
+
+  const update = useCallback((next: LeagueTournament) => {
+    setError(null);
+    setLeague(next);
+  }, []);
+
+  if (!league) {
+    return (
+      <main className="mx-auto w-full max-w-7xl px-4 py-10">
+        <div className="skeleton h-96 w-full" />
+      </main>
+    );
+  }
+
+  const info = leagueInfo(league);
+
+  const newLeague = (nextSeed = seed) => {
+    update(createLeague(nextSeed));
+  };
+
+  const exportJson = () => {
+    const blob = new Blob([JSON.stringify(league, null, 2)], {
+      type: 'application/json'
+    });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = `asean-league-${league.seed}.json`;
+    anchor.click();
+    URL.revokeObjectURL(url);
+  };
+
+  return (
+    <main className="mx-auto w-full max-w-7xl px-4 py-8">
+      <div className="flex flex-col gap-6">
+        <section className="border-base-300 bg-base-100 rounded-3xl border p-5">
+          <div className="flex flex-wrap items-center gap-2">
+            <label className="flex items-center gap-2 text-xs font-semibold">
+              Variance
+              <select
+                className="select select-sm select-bordered"
+                value={variance}
+                onChange={(event) => setVariance(Number(event.target.value))}
+              >
+                <option value={0.15}>Calm</option>
+                <option value={0.35}>Balanced</option>
+                <option value={0.6}>Wild</option>
+              </select>
+            </label>
+            <label className="flex items-center gap-2 text-xs font-semibold">
+              Seed
+              <input
+                className="input input-sm input-bordered w-48"
+                value={seed}
+                onChange={(event) => setSeed(event.target.value)}
+              />
+            </label>
+            <button
+              type="button"
+              className="btn btn-sm"
+              onClick={() => {
+                const nextSeed = randomSeed();
+                setSeed(nextSeed);
+                newLeague(nextSeed);
+              }}
+            >
+              <PiDiceFive aria-hidden="true" /> Random
+            </button>
+            <div className="ml-auto flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm"
+                onClick={exportJson}
+              >
+                <PiDownloadSimple aria-hidden="true" /> Export
+              </button>
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm"
+                onClick={() => fileRef.current?.click()}
+              >
+                <PiUploadSimple aria-hidden="true" /> Import
+              </button>
+              <input
+                ref={fileRef}
+                type="file"
+                accept="application/json,.json"
+                className="hidden"
+                onChange={(event) => {
+                  const file = event.target.files?.[0];
+                  if (file) {
+                    const reader = new FileReader();
+                    reader.onload = () => {
+                      try {
+                        if (typeof reader.result === 'string')
+                          update(JSON.parse(reader.result) as LeagueTournament);
+                      } catch {
+                        setError('Invalid league save file.');
+                      }
+                    };
+                    reader.readAsText(file);
+                  }
+                  event.target.value = '';
+                }}
+              />
+            </div>
+          </div>
+          {error && <p className="text-error mt-3 text-sm">{error}</p>}
+          <div className="border-base-300 mt-4 flex flex-wrap items-center gap-2 border-t pt-4">
+            <button
+              type="button"
+              className="btn btn-primary btn-sm"
+              onClick={() => newLeague()}
+            >
+              <PiArrowCounterClockwise aria-hidden="true" /> New league
+            </button>
+            <div className="ml-auto flex flex-wrap items-center gap-2">
+              {info.currentRoundIndex !== null && (
+                <button
+                  type="button"
+                  className="btn btn-sm"
+                  onClick={() =>
+                    update(
+                      simulateLeagueRound(
+                        league,
+                        info.currentRoundIndex as number,
+                        variance
+                      )
+                    )
+                  }
+                >
+                  <PiPlay aria-hidden="true" /> Simulate round{' '}
+                  {(info.currentRoundIndex as number) + 1}
+                </button>
+              )}
+              {!info.complete && (
+                <button
+                  type="button"
+                  className="btn btn-primary btn-sm"
+                  onClick={() => update(simulateWholeLeague(league, variance))}
+                >
+                  <PiFastForward aria-hidden="true" /> Simulate league
+                </button>
+              )}
+            </div>
+          </div>
+        </section>
+
+        <LeaguePanel
+          league={league}
+          onSimulateMatch={(roundIdx, matchIdx) =>
+            update(simulateLeagueMatch(league, roundIdx, matchIdx, variance))
+          }
+        />
+      </div>
+    </main>
+  );
+}
