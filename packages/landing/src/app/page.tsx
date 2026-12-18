@@ -1,4 +1,6 @@
 import Link from 'next/link';
+import { ASEAN_TEAMS } from '@open.asean.championship/simulation';
+import { flagEmoji } from '@/lib/flags';
 import {
   PiArrowRight,
   PiBracketsCurly,
@@ -12,6 +14,8 @@ import {
   PiTrophy,
   PiUsersThree
 } from 'react-icons/pi';
+
+const topSeed = ASEAN_TEAMS[0];
 
 const features = [
   {
@@ -130,40 +134,37 @@ export default function HomePage() {
           </div>
         </div>
         <div className="border-base-300 bg-base-100 rounded-3xl border p-5 shadow-sm">
-          <div className="bg-primary text-primary-content rounded-2xl p-5">
+          <div className="bg-base-100 border border-base-300 rounded-2xl p-5">
             <div className="flex items-center justify-between gap-4">
               <div>
                 <p className="text-sm">Top ASEAN seed</p>
-                <p className="mt-1 text-3xl font-black">Thailand</p>
+                <p className="mt-1 text-3xl font-black">
+                  {flagEmoji(topSeed?.countryCode)} {topSeed?.name}
+                </p>
               </div>
               <PiSoccerBall className="h-14 w-14" aria-hidden="true" />
             </div>
             <div className="mt-8 grid grid-cols-3 gap-3 text-center text-sm">
-              <div className="border-primary-content/40 border rounded-xl p-3">
-                <strong className="block text-2xl">90</strong>FIFA rank
+              <div className="border-base-300 rounded-xl border p-3">
+                <strong className="block text-2xl">{topSeed?.fifaRank}</strong>
+                FIFA rank
               </div>
-              <div className="border-primary-content/40 border rounded-xl p-3">
+              <div className="border-base-300 rounded-xl border p-3">
                 <strong className="block text-2xl">11</strong>teams
               </div>
-              <div className="border-primary-content/40 border rounded-xl p-3">
+              <div className="border-base-300 rounded-xl border p-3">
                 <strong className="block text-2xl">6</strong>tournament formats
               </div>
             </div>
           </div>
           <div className="mt-4 grid gap-2 text-sm">
-            {[
-              'Vietnam',
-              'Indonesia',
-              'Malaysia',
-              'Philippines',
-              'Singapore'
-            ].map((team, index) => (
+            {ASEAN_TEAMS.slice(1, 6).map((team, index) => (
               <div
-                key={team}
+                key={team.id}
                 className="bg-base-100 border-base-300 flex items-center justify-between rounded-xl border px-4 py-3"
               >
                 <span>
-                  {index + 2}. {team}
+                  {index + 2}. {flagEmoji(team.countryCode)} {team.name}
                 </span>
                 <span>direct cup bye</span>
               </div>
