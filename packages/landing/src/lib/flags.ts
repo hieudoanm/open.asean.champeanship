@@ -11,6 +11,15 @@ const ISO2: Record<string, string> = {
   LAO: 'LA',
   BRU: 'BN',
   TLS: 'TL',
+  JPN: 'JP',
+  KOR: 'KR',
+  CHN: 'CN',
+  PRK: 'KP',
+  HKG: 'HK',
+  TPE: 'TW',
+  MNG: 'MN',
+  MAC: 'MO',
+  GUM: 'GU',
   AUS: 'AU'
 };
 

@@ -26,12 +26,12 @@ const features = [
   {
     icon: PiRepeat,
     title: 'Three league formats',
-    text: 'Choose the complete 11-team round robin, a two-tier double round robin, or the top-eight format with an auto-qualify plus playoff structure.'
+    text: 'Choose the complete 11-team round robin, a two-tier double round robin, or the top-eight format with an auto-qualify plus playoff structure — plus 20-team East Asia variants.'
   },
   {
     icon: PiTrophy,
     title: 'Three cup formats',
-    text: 'Choose single or double elimination, or a grouped league phase with Australia as the invited guest — every league-phase cup tie is decisive.'
+    text: 'Choose single or double elimination, or a grouped league phase with Australia as the invited guest — every league-phase cup tie is decisive. A 20-team qualifying cup covers East Asia too.'
   },
   {
     icon: PiBracketsCurly,
@@ -104,6 +104,38 @@ const formatGroups = [
         gamesPerTeam: '5–8 (5 league matches + 0–3 knockout)'
       }
     ]
+  },
+  {
+    title: 'East Asia',
+    formats: [
+      {
+        href: '/simulation/east-asia/league',
+        icon: PiUsersThree,
+        name: 'All',
+        tagline: '20 teams · 19 rounds · 190 matches',
+        description:
+          'The complete single round robin across the combined 20-team field — 11 ASEAN plus Japan, South Korea, China, Hong Kong, North Korea, Chinese Taipei, Macau, Mongolia and Guam.',
+        gamesPerTeam: '19 matches each'
+      },
+      {
+        href: '/simulation/east-asia/tier',
+        icon: PiDivide,
+        name: 'Tier',
+        tagline: '10 + 10 teams · 9 rounds · 45 matches each',
+        description:
+          'Elite (top ten seeds) and Challengers (bottom ten) each play a single round robin across the combined field.',
+        gamesPerTeam: '9 matches each'
+      },
+      {
+        href: '/simulation/east-asia/cup',
+        icon: PiGitBranch,
+        name: 'Cup',
+        tagline: '20 teams · 19 matches · qualifying + knockout',
+        description:
+          'Seeds 1–12 advance directly to the round of 16; seeds 13–20 contest four qualifying ties (13v20, 14v19, 15v18, 16v17), then quarter-finals, semi-finals and a neutral final — every tie decisive.',
+        gamesPerTeam: '1–4 (qualifying losers 1, champion 4)'
+      }
+    ]
   }
 ];
 
@@ -113,7 +145,7 @@ export default function HomePage() {
       <section className="mx-auto grid w-full max-w-7xl gap-10 px-4 py-16 lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:py-24">
         <div>
           <p className="mb-4 text-sm font-semibold tracking-[0.25em] uppercase">
-            11 nations · 6 formats · 1 seed
+            20 nations · 9 formats · 1 seed
           </p>
           <h1 className="max-w-4xl text-5xl font-black tracking-tight sm:text-6xl lg:text-7xl">
             Simulate an ASEAN championship from first whistle to trophy.
@@ -121,8 +153,9 @@ export default function HomePage() {
           <p className="mt-6 max-w-2xl text-lg">
             Run an all-in, tiered, or top-eight league, a single- or
             double-elimination cup, or a grouped league-phase cup with an
-            invited guest, using FIFA-ranked ASEAN national teams. The engine is
-            deterministic, inspectable, and runs entirely in your browser.
+            invited guest — plus expanded 20-team variants covering East Asia.
+            FIFA-ranked national teams, a deterministic engine, entirely in your
+            browser.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link href="/simulation" className="btn btn-primary">
@@ -153,7 +186,7 @@ export default function HomePage() {
                 <strong className="block text-2xl">11</strong>teams
               </div>
               <div className="border-base-300 rounded-xl border p-3">
-                <strong className="block text-2xl">6</strong>tournament formats
+                <strong className="block text-2xl">9</strong>tournament formats
               </div>
             </div>
           </div>
@@ -189,11 +222,12 @@ export default function HomePage() {
       </section>
 
       <section className="mx-auto w-full max-w-4xl px-4 py-14">
-        <h2 className="text-3xl font-black tracking-tight">All six formats</h2>
+        <h2 className="text-3xl font-black tracking-tight">All nine formats</h2>
         <p className="mt-3">
-          Every format runs on the same 11 ASEAN teams (plus one invited guest
-          in the league-phase cup), seeded by FIFA ranking and fully
-          deterministic.
+          The ASEAN formats run on the same 11 teams (plus one invited guest in
+          the league-phase cup); the East Asia variants expand the field to 20
+          teams — 11 ASEAN plus nine East Asian associations. Everything is
+          seeded by FIFA ranking and fully deterministic.
         </p>
         <div className="mt-8 flex flex-col gap-10">
           {formatGroups.map((group) => (

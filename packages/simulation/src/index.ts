@@ -6,3 +6,4 @@ export * from './league.js';
 export * from './cup.js';
 export * from './leaguephase.js';
 export * from './top8.js';
+export * from './eastasia.js';

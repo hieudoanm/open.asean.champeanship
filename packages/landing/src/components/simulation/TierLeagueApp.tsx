@@ -20,15 +20,29 @@ import {
 } from 'react-icons/pi';
 import LeaguePanel from './LeaguePanel';
 
-const randomSeed = () =>
-  `asean-${Date.now().toString(36)}-${Math.floor(Math.random() * 1e6).toString(36)}`;
+interface TierLeagueAppProps {
+  createTournament?: (seed: string) => TieredLeagueTournament;
+  storageKey?: string;
+  defaultSeed?: string;
+  seedPrefix?: string;
+  filePrefix?: string;
+}
 
-const STORAGE_KEY = 'asean-tiered-league-v3';
+const randomSeed = (prefix: string) =>
+  `${prefix}-${Date.now().toString(36)}-${Math.floor(Math.random() * 1e6).toString(36)}`;
+
+const DEFAULT_STORAGE_KEY = 'asean-tiered-league-v3';
 const DEFAULT_SEED = 'asean-tiered-league-2026';
 
-export default function TierLeagueApp() {
+export default function TierLeagueApp({
+  createTournament = createTieredLeague,
+  storageKey = DEFAULT_STORAGE_KEY,
+  defaultSeed = DEFAULT_SEED,
+  seedPrefix = 'asean',
+  filePrefix = 'asean-tiered-league'
+}: TierLeagueAppProps = {}) {
   const [tiered, setTiered] = useState<TieredLeagueTournament | null>(null);
-  const [seed, setSeed] = useState<string>(DEFAULT_SEED);
+  const [seed, setSeed] = useState<string>(defaultSeed);
   const [variance, setVariance] = useState(DEFAULT_MATCH_VARIANCE);
   const [error, setError] = useState<string | null>(null);
   const [panelTab, setPanelTab] = useState<'standings' | 'fixtures' | 'teams'>(
@@ -40,27 +54,27 @@ export default function TierLeagueApp() {
   useEffect(() => {
     const timer = setTimeout(() => {
       try {
-        const saved = localStorage.getItem(STORAGE_KEY);
+        const saved = localStorage.getItem(storageKey);
         setTiered(
           saved
             ? (JSON.parse(saved) as TieredLeagueTournament)
-            : createTieredLeague(DEFAULT_SEED)
+            : createTournament(defaultSeed)
         );
       } catch {
-        setTiered(createTieredLeague(DEFAULT_SEED));
+        setTiered(createTournament(defaultSeed));
       }
     }, 0);
     return () => clearTimeout(timer);
-  }, []);
+  }, [createTournament, defaultSeed, storageKey]);
 
   useEffect(() => {
     if (!tiered) return;
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(tiered));
+      localStorage.setItem(storageKey, JSON.stringify(tiered));
     } catch {
       // Storage can be unavailable in private browsing; simulation still works.
     }
-  }, [tiered]);
+  }, [tiered, storageKey]);
 
   const update = useCallback((next: TieredLeagueTournament) => {
     setError(null);
@@ -89,7 +103,7 @@ export default function TierLeagueApp() {
   ];
 
   const newLeague = (nextSeed = seed) => {
-    update(createTieredLeague(nextSeed));
+    update(createTournament(nextSeed));
   };
 
   const exportJson = () => {
@@ -99,7 +113,7 @@ export default function TierLeagueApp() {
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement('a');
     anchor.href = url;
-    anchor.download = `asean-tiered-league-${tiered.seed}.json`;
+    anchor.download = `${filePrefix}-${tiered.seed}.json`;
     anchor.click();
     URL.revokeObjectURL(url);
   };
@@ -144,7 +158,7 @@ export default function TierLeagueApp() {
               type="button"
               className="btn btn-sm"
               onClick={() => {
-                const nextSeed = randomSeed();
+                const nextSeed = randomSeed(seedPrefix);
                 setSeed(nextSeed);
                 newLeague(nextSeed);
               }}

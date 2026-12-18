@@ -1,0 +1,12 @@
+import type { Metadata } from 'next';
+import EastAsiaLeagueApp from '@/components/simulation/EastAsiaLeagueApp';
+
+export const metadata: Metadata = {
+  title: 'East Asia All-League Simulator',
+  description:
+    'Simulate the complete 20-team East Asia + ASEAN single round robin — 19 rounds, 190 matches.'
+};
+
+export default function EastAsiaLeaguePage() {
+  return <EastAsiaLeagueApp />;
+}

@@ -8,10 +8,12 @@ import { fileURLToPath } from 'node:url';
 
 const landingRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const repoRoot = resolve(landingRoot, '../..');
-const source = resolve(repoRoot, 'packages/data/asean_teams.json');
 const targetDir = resolve(landingRoot, 'src/data');
-const target = resolve(targetDir, 'asean_teams.json');
-
 mkdirSync(targetDir, { recursive: true });
-copyFileSync(source, target);
-console.log(`wrote ${target}`);
+
+for (const name of ['asean_teams.json', 'east_asia_teams.json']) {
+  const source = resolve(repoRoot, 'packages/data', name);
+  const target = resolve(targetDir, name);
+  copyFileSync(source, target);
+  console.log(`wrote ${target}`);
+}

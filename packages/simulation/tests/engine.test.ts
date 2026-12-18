@@ -15,15 +15,21 @@ import {
   ASEAN_TEAM_COUNT,
   ASEAN_TEAMS,
   createCup,
+  createEastAsiaCup,
+  createEastAsiaLeague,
+  createEastAsiaTieredLeague,
   createDoubleEliminationCup,
   createLeague,
   createTieredLeague,
   cupInfo,
+  eastAsiaCupInfo,
   leagueInfo,
   leagueStandings,
   ratingsFor,
   roundRobinSchedule,
   simulateCupMatch,
+  simulateEastAsiaCupRound,
+  simulateWholeEastAsiaCup,
   simulateLeagueMatch,
   simulateWholeCup,
   simulateWholeLeague,
@@ -580,5 +586,72 @@ describe('league-phase cup', () => {
         simulateWholeLeaguePhase(createLeaguePhaseCup('lp-det'))
       );
     expect(run()).toEqual(run());
+  });
+});
+
+describe('east asia formats', () => {
+  it('builds a 20-team single round robin league', () => {
+    const league = createEastAsiaLeague('ea-league');
+    expect(league.teams).toHaveLength(20);
+    expect(league.rounds).toHaveLength(19);
+    const matches = league.rounds.flatMap((round) => round.matches);
+    expect(matches).toHaveLength(190);
+    expect(matches.every((match) => match.firstGoals === null)).toBe(true);
+    expect(leagueInfo(league).matchesTotal).toBe(190);
+  });
+
+  it('splits the tiered league into Elite and Challenger single round robins', () => {
+    const tiered = createEastAsiaTieredLeague('ea-tier');
+    expect(tiered.tier1.teams).toHaveLength(10);
+    expect(tiered.tier2.teams).toHaveLength(10);
+    expect(tiered.tier1.rounds).toHaveLength(9);
+    expect(tiered.tier2.rounds).toHaveLength(9);
+    const eliteMatches = tiered.tier1.rounds.flatMap((r) => r.matches);
+    const challengerMatches = tiered.tier2.rounds.flatMap((r) => r.matches);
+    expect(eliteMatches).toHaveLength(45);
+    expect(challengerMatches).toHaveLength(45);
+    expect(tiered.tier1.teams[0].name).toBe('Japan');
+    expect(tiered.tier2.teams[9].name).toBe('Guam');
+  });
+
+  it('builds the qualifying cup shell with correct slot counts', () => {
+    const cup = createEastAsiaCup('ea-cup');
+    expect(cup.matches).toHaveLength(19);
+    expect(cup.rounds.QUALIFYING).toHaveLength(4);
+    expect(cup.rounds.ROUND_OF_16).toHaveLength(8);
+    expect(cup.rounds.QUARTER_FINALS).toHaveLength(4);
+    expect(cup.rounds.SEMI_FINALS).toHaveLength(2);
+    expect(cup.rounds.FINAL).toHaveLength(1);
+
+    const r16 = cup.matches.filter((m) => m.round === 'ROUND_OF_16');
+    const pendingSlots = r16.filter((m) => !m.firstTeamId || !m.secondTeamId);
+    expect(pendingSlots).toHaveLength(4);
+    // Seeds 1–7 and 9–12 are placed; only the four qualifier slots wait.
+    const placedSeeds = r16
+      .flatMap((m) => [m.firstSource, m.secondSource])
+      .filter((s): s is string => Boolean(s?.startsWith('Seed')));
+    expect(placedSeeds).toHaveLength(12);
+  });
+
+  it('propagates qualifying winners into the round of 16 and completes', () => {
+    let cup = createEastAsiaCup('ea-cup-run');
+    cup = simulateEastAsiaCupRound(cup, 'QUALIFYING');
+    const r16 = cup.matches.filter((m) => m.round === 'ROUND_OF_16');
+    expect(r16.every((m) => m.firstTeamId && m.secondTeamId)).toBe(true);
+
+    cup = simulateWholeEastAsiaCup(cup);
+    const info = eastAsiaCupInfo(cup);
+    expect(info.complete).toBe(true);
+    expect(info.matchesPlayed).toBe(19);
+    expect(cup.championTeamId).toBeDefined();
+    const final = cup.matches.find((m) => m.id === 'ea-f-1');
+    expect(cup.championTeamId).toBe(final?.winnerTeamId);
+  });
+
+  it('is deterministic for the same seed', () => {
+    const run = () => simulateWholeEastAsiaCup(createEastAsiaCup('ea-cup-det'));
+    expect(run()).toEqual(run());
+    const leagueRun = () => simulateWholeLeague(createEastAsiaLeague('ea-det'));
+    expect(leagueRun()).toEqual(leagueRun());
   });
 });

@@ -20,7 +20,7 @@ const formats = [
     name: 'Single elimination',
     tagline: '11 teams · 4 rounds · 10 matches',
     description:
-      'The original seeded knockout: one loss eliminates a team, with the top five ASEAN seeds receiving quarter-final byes.'
+      'A seeded knockout where the top five receive byes, seeds 6–11 contest three preliminary ties, and every tie is decisive.'
   },
   {
     href: '/simulation/cup/double',
@@ -28,7 +28,7 @@ const formats = [
     name: 'Double elimination',
     tagline: '11 teams · 17–18 matches · two losses to eliminate',
     description:
-      'A full winners-and-losers bracket from the quarter-finals. The preliminary round is single-elimination — losers are out immediately — and the grand final can require a bracket reset.'
+      'A winners-and-losers bracket from the quarter-finals. Preliminary losers are out immediately; the grand final can require a reset.'
   },
   {
     href: '/simulation/cup/league',
@@ -36,30 +36,35 @@ const formats = [
     name: 'League phase',
     tagline: '12 teams · two groups of 6 · 30 league matches',
     description:
-      '11 ASEAN teams plus invited Australia are split by odd/even seeds into two groups of six. Teams play only group opponents, one combined table ranks everyone — positions 1–2 auto-advance, 3–6 contest playoffs, then one-off semis and a neutral final.'
+      'Twelve teams in two groups of six. One combined table sends positions 1–2 to the semi-finals and positions 3–6 to playoffs.'
   }
 ];
 
 export default function CupFormatsPage() {
   return (
-    <main className="mx-auto w-full max-w-5xl px-4 py-12">
+    <main className="mx-auto w-full max-w-6xl px-4 py-12">
       <p className="text-sm font-semibold tracking-[0.25em] uppercase">Cup</p>
       <h1 className="mt-3 text-4xl font-black tracking-tight sm:text-5xl">
         Choose a cup type
       </h1>
+      <p className="mt-4 max-w-2xl">
+        Three decisive cup formats built from the same ASEAN field: straight
+        knockout, double elimination, and the two-group league-phase
+        championship.
+      </p>
       <div className="mt-10 grid gap-5 lg:grid-cols-3">
         {formats.map((format) => (
           <Link
             key={format.href}
             href={format.href}
-            className="group border-base-300 bg-base-100 hover:shadow-md rounded-3xl border p-6 transition"
+            className="group border-base-300 bg-base-100 hover:shadow-md rounded-2xl border p-4 transition"
           >
-            <format.icon className="h-9 w-9" aria-hidden="true" />
-            <h2 className="mt-5 text-2xl font-black">{format.name}</h2>
-            <p className="mt-1 text-sm font-semibold">{format.tagline}</p>
-            <p className="mt-4">{format.description}</p>
-            <span className="mt-6 inline-flex items-center gap-2 font-semibold">
-              Open cup{' '}
+            <format.icon className="h-8 w-8" aria-hidden="true" />
+            <h2 className="mt-3 text-xl font-black">{format.name}</h2>
+            <p className="mt-1 text-xs font-semibold">{format.tagline}</p>
+            <p className="mt-3 line-clamp-3 text-sm">{format.description}</p>
+            <span className="mt-4 inline-flex items-center gap-2 text-sm font-semibold">
+              Open simulator{' '}
               <PiArrowRight
                 className="transition-transform group-hover:translate-x-1"
                 aria-hidden="true"

@@ -195,3 +195,46 @@ export interface LeaguePhaseCupTournament {
   ties: LeaguePhaseTie[];
   championTeamId?: string;
 }
+
+export type EastAsiaCupRound =
+  'QUALIFYING' | 'ROUND_OF_16' | 'QUARTER_FINALS' | 'SEMI_FINALS' | 'FINAL';
+
+export interface EastAsiaCupMatch {
+  id: string;
+  round: EastAsiaCupRound;
+  matchNumber: number;
+  label: string;
+  status: CupMatchStatus;
+  firstTeamId?: string;
+  secondTeamId?: string;
+  firstSource?: string;
+  secondSource?: string;
+  firstScore?: number;
+  secondScore?: number;
+  extraTimeFirstScore?: number;
+  extraTimeSecondScore?: number;
+  penaltyFirstScore?: number;
+  penaltySecondScore?: number;
+  expectedGoalsFirst?: number;
+  expectedGoalsSecond?: number;
+  winnerTeamId?: string;
+  decidedBy?: DecisionType;
+}
+
+/** East Asia + ASEAN cup: 20 teams seeded by combined FIFA rank. Seeds 13–20
+ * play four qualifying ties; the winners join seeds 1–12 in a round of 16,
+ * then quarter-finals, semi-finals and a neutral final — every tie single-leg
+ * and decisive. */
+export interface EastAsiaCupTournament {
+  format: 'EAST_ASIA_CUP';
+  id: string;
+  name: string;
+  seed: string;
+  rankingSnapshotDate: string;
+  teams: AseanTeam[];
+  matches: EastAsiaCupMatch[];
+  rounds: Record<EastAsiaCupRound, string[]>;
+  status: 'SCHEDULED' | 'IN_PROGRESS' | 'COMPLETED';
+  currentRound: EastAsiaCupRound;
+  championTeamId?: string;
+}

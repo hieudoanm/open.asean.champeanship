@@ -14,7 +14,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/simulation/cup',
     '/simulation/cup/single',
     '/simulation/cup/double',
-    '/simulation/cup/league'
+    '/simulation/cup/league',
+    '/simulation/east-asia',
+    '/simulation/east-asia/league',
+    '/simulation/east-asia/tier',
+    '/simulation/east-asia/cup'
   ].map((path) => ({
     url: `${SITE_URL}${path}`,
     lastModified: '2026-12-18',

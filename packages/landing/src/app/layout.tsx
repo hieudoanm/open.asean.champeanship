@@ -40,11 +40,6 @@ export const metadata: Metadata = {
   icons: { icon: [{ url: `${BASE_PATH}/favicon.svg`, type: 'image/svg+xml' }] }
 };
 
-const links = [
-  { href: '/simulation/league', label: 'League' },
-  { href: '/simulation/cup', label: 'Cup' }
-];
-
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" data-theme="asean-light" suppressHydrationWarning>
@@ -70,15 +65,6 @@ export default function RootLayout({ children }: { children: ReactNode }) {
               <Link href="/simulation" className="btn btn-ghost btn-sm">
                 Simulator
               </Link>
-              {links.map((link) => (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  className="btn btn-ghost btn-sm hidden sm:inline-flex"
-                >
-                  {link.label}
-                </Link>
-              ))}
               <a
                 href={GITHUB_URL}
                 target="_blank"

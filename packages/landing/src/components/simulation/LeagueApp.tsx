@@ -20,15 +20,31 @@ import {
 } from 'react-icons/pi';
 import LeaguePanel from './LeaguePanel';
 
-const STORAGE_KEY = 'asean-league-v2';
+interface LeagueAppProps {
+  createTournament?: (seed: string) => LeagueTournament;
+  storageKey?: string;
+  defaultSeed?: string;
+  seedPrefix?: string;
+  filePrefix?: string;
+  newLabel?: string;
+}
+
+const DEFAULT_STORAGE_KEY = 'asean-league-v2';
 const DEFAULT_SEED = 'asean-league-2026';
 
-const randomSeed = () =>
-  `asean-${Date.now().toString(36)}-${Math.floor(Math.random() * 1e6).toString(36)}`;
+const randomSeed = (prefix: string) =>
+  `${prefix}-${Date.now().toString(36)}-${Math.floor(Math.random() * 1e6).toString(36)}`;
 
-export default function LeagueApp() {
+export default function LeagueApp({
+  createTournament = createLeague,
+  storageKey = DEFAULT_STORAGE_KEY,
+  defaultSeed = DEFAULT_SEED,
+  seedPrefix = 'asean',
+  filePrefix = 'asean-league',
+  newLabel = 'New league'
+}: LeagueAppProps = {}) {
   const [league, setLeague] = useState<LeagueTournament | null>(null);
-  const [seed, setSeed] = useState(DEFAULT_SEED);
+  const [seed, setSeed] = useState(defaultSeed);
   const [variance, setVariance] = useState(DEFAULT_MATCH_VARIANCE);
   const [error, setError] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -36,27 +52,27 @@ export default function LeagueApp() {
   useEffect(() => {
     const timer = setTimeout(() => {
       try {
-        const saved = localStorage.getItem(STORAGE_KEY);
+        const saved = localStorage.getItem(storageKey);
         setLeague(
           saved
             ? (JSON.parse(saved) as LeagueTournament)
-            : createLeague(DEFAULT_SEED)
+            : createTournament(defaultSeed)
         );
       } catch {
-        setLeague(createLeague(DEFAULT_SEED));
+        setLeague(createTournament(defaultSeed));
       }
     }, 0);
     return () => clearTimeout(timer);
-  }, []);
+  }, [createTournament, defaultSeed, storageKey]);
 
   useEffect(() => {
     if (!league) return;
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(league));
+      localStorage.setItem(storageKey, JSON.stringify(league));
     } catch {
       // Storage can be unavailable in private browsing; simulation still works.
     }
-  }, [league]);
+  }, [league, storageKey]);
 
   const update = useCallback((next: LeagueTournament) => {
     setError(null);
@@ -74,7 +90,7 @@ export default function LeagueApp() {
   const info = leagueInfo(league);
 
   const newLeague = (nextSeed = seed) => {
-    update(createLeague(nextSeed));
+    update(createTournament(nextSeed));
   };
 
   const exportJson = () => {
@@ -84,7 +100,7 @@ export default function LeagueApp() {
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement('a');
     anchor.href = url;
-    anchor.download = `asean-league-${league.seed}.json`;
+    anchor.download = `${filePrefix}-${league.seed}.json`;
     anchor.click();
     URL.revokeObjectURL(url);
   };
@@ -118,7 +134,7 @@ export default function LeagueApp() {
               type="button"
               className="btn btn-sm"
               onClick={() => {
-                const nextSeed = randomSeed();
+                const nextSeed = randomSeed(seedPrefix);
                 setSeed(nextSeed);
                 newLeague(nextSeed);
               }}
@@ -171,7 +187,7 @@ export default function LeagueApp() {
               className="btn btn-primary btn-sm"
               onClick={() => newLeague()}
             >
-              <PiArrowCounterClockwise aria-hidden="true" /> New league
+              <PiArrowCounterClockwise aria-hidden="true" /> {newLabel}
             </button>
             <div className="ml-auto flex flex-wrap items-center gap-2">
               {info.currentRoundIndex !== null && (
