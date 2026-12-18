@@ -11,22 +11,25 @@ generated `rankings.ts` the simulation engine consumes.
 packages/data/
 ├── pyproject.toml          # uv project (no runtime deps)
 ├── .python-version         # pinned Python
-├── sync_rankings.py        # upstream rankings.ts → csv/json/rankings.ts
-├── csv/asean_teams.csv     # generated — 11 teams, rank order
-├── asean_teams.json        # generated — JSON mirror for the landing
-└── json/                    # (reserved)
+├── sync_asean.py           # upstream rankings.ts → csv/json/rankings.ts (11 ASEAN)
+├── sync_asian.py           # upstream rankings.ts → csv/json/asian-rankings.ts (46 AFC)
+├── sync_east_asean.py      # + 9 East Asian teams → csv/json/east-asia-rankings.ts (20)
+├── sync_conferences.py     # 47 AFC + NZ → csv/json/conference-rankings.ts (48)
+├── csv/                    # generated — *_teams.csv, rank order
+└── json/                   # generated — *_teams.json mirrors for the landing
 ```
 
 ## Commands
 
 ```bash
 uv sync                                  # create .venv
-uv run python sync_rankings.py           # regenerate all outputs
+uv run python sync_asean.py && uv run python sync_asian.py && uv run python sync_east_asean.py && uv run python sync_conferences.py  # regenerate all outputs
+# or from the repo root: pnpm rankings:sync
 pnpm rankings:sync                       # same, from the repo root
 ```
 
 `FIFA_RANKINGS_TS=/path/to/rankings.ts` overrides the default upstream
 path (`../open.fifa.world.cup/packages/simulation/src/rankings.ts`).
 
-The landing picks up `asean_teams.json` automatically via
+The landing picks up `json/*_teams.json` automatically via
 `scripts/sync-data.mjs` on `pnpm dev`/`pnpm build`.

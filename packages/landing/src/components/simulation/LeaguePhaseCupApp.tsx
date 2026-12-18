@@ -26,6 +26,7 @@ import {
   PiUploadSimple
 } from 'react-icons/pi';
 import { flagEmoji } from '@/lib/flags';
+import { TeamLabel } from './TeamLabel';
 import LeaguePanel from './LeaguePanel';
 
 const STORAGE_KEY = 'asean-league-phase-cup-v4';
@@ -105,6 +106,14 @@ export default function LeaguePhaseCupApp() {
   const autoAdvanced = league.complete
     ? leagueStandings(cup.league).slice(0, 2)
     : [];
+  const teamTints: Record<string, 'success' | 'warning'> = Object.fromEntries(
+    leagueStandings(cup.league)
+      .slice(0, 6)
+      .map((row, index) => [
+        row.teamId,
+        index < 2 ? ('success' as const) : ('warning' as const)
+      ])
+  );
   const knockoutColumns = [
     {
       id: 'playoffs',
@@ -125,11 +134,6 @@ export default function LeaguePhaseCupApp() {
       ties: cup.ties.filter((tie) => tie.id === 'final')
     }
   ];
-  const teamName = (teamId: string | undefined): string => {
-    if (!teamId) return 'TBD';
-    const team = teamsById.get(teamId);
-    return team ? `${flagEmoji(team.countryCode)} ${team.name}` : 'Unknown';
-  };
   const championName = info.championTeamId
     ? teamsById.get(info.championTeamId)?.name
     : null;
@@ -333,6 +337,14 @@ export default function LeaguePhaseCupApp() {
             >
               <PiArrowCounterClockwise aria-hidden="true" /> New cup
             </button>
+            <button
+              type="button"
+              className="btn btn-circle btn-ghost btn-sm tooltip"
+              data-tip="Use Random seed to generate a new tournament with different results"
+              aria-label="Tip: use Random seed for new results"
+            >
+              ?
+            </button>
             <div className="ml-auto flex flex-wrap items-center gap-2">
               {!league.complete && league.currentRoundIndex !== null && (
                 <button
@@ -385,6 +397,7 @@ export default function LeaguePhaseCupApp() {
           standingsPreviewCount={6}
           teamBadges={groupBadges}
           teamGroups={teamGroups}
+          teamTints={teamTints}
         />
 
         <div className="flex flex-col gap-6">
@@ -425,123 +438,132 @@ export default function LeaguePhaseCupApp() {
               })}
             </div>
           </div>
-          <div className="grid items-start gap-6 lg:grid-cols-3">
+          <div className="flex flex-col gap-6">
             {knockoutColumns.map((column) => (
-              <section key={column.id} className="flex flex-col gap-4">
-                <div>
+              <section key={column.id}>
+                <div className="mb-3">
                   <h3 className="text-lg font-black">{column.title}</h3>
                   <p className="mt-1 text-sm">{column.description}</p>
                 </div>
-                {column.ties.map((tie) => {
-                  const winner = tie.winnerTeamId
-                    ? teamsById.get(tie.winnerTeamId)
-                    : undefined;
-                  const decided = Boolean(tie.winnerTeamId);
-                  return (
-                    <section
-                      key={tie.id}
-                      className="border-base-300 bg-base-100 rounded-3xl border p-5"
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <h2 className="text-lg font-black">{tie.label}</h2>
-                        {decided && (
-                          <span className="badge badge-primary badge-sm">
-                            {decidedByLabel(tie)}
-                          </span>
-                        )}
-                      </div>
-                      <div className="mt-4 flex flex-col gap-3">
-                        {tie.legs.map((leg, legIndex) => {
-                          const winnerSide = decided
-                            ? leg.firstTeamId === tie.winnerTeamId
-                              ? 'first'
-                              : leg.secondTeamId === tie.winnerTeamId
-                                ? 'second'
-                                : null
-                            : null;
-                          return (
-                            <div
-                              key={leg.id}
-                              className="border-base-300 rounded-2xl border p-3"
-                            >
-                              <div className="flex items-center justify-between gap-2 text-xs font-semibold">
-                                <span>
-                                  {tie.legs.length === 1
-                                    ? 'One-off · neutral'
-                                    : `Leg ${legIndex + 1}`}
-                                </span>
-                                {legPlayable(tie, legIndex) && (
-                                  <button
-                                    type="button"
-                                    className="btn btn-xs btn-ghost"
-                                    onClick={() =>
-                                      update(
-                                        simulateLeaguePhaseLeg(
-                                          cup,
-                                          tie.id,
-                                          legIndex,
-                                          variance
+                <div className="grid items-start gap-4 sm:grid-cols-2">
+                  {column.ties.map((tie) => {
+                    const winner = tie.winnerTeamId
+                      ? teamsById.get(tie.winnerTeamId)
+                      : undefined;
+                    const decided = Boolean(tie.winnerTeamId);
+                    return (
+                      <section
+                        key={tie.id}
+                        className="border-base-300 bg-base-100 rounded-3xl border p-5"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <h2 className="text-lg font-black">{tie.label}</h2>
+                          {decided && (
+                            <span className="badge badge-primary badge-sm">
+                              {decidedByLabel(tie)}
+                            </span>
+                          )}
+                        </div>
+                        <div className="mt-4 flex flex-col gap-3">
+                          {tie.legs.map((leg, legIndex) => {
+                            const winnerSide = decided
+                              ? leg.firstTeamId === tie.winnerTeamId
+                                ? 'first'
+                                : leg.secondTeamId === tie.winnerTeamId
+                                  ? 'second'
+                                  : null
+                              : null;
+                            return (
+                              <div
+                                key={leg.id}
+                                className="border-base-300 rounded-2xl border p-3"
+                              >
+                                <div className="flex items-center justify-between gap-2 text-xs font-semibold">
+                                  <span>
+                                    {tie.legs.length === 1
+                                      ? 'One-off · neutral'
+                                      : `Leg ${legIndex + 1}`}
+                                  </span>
+                                  {legPlayable(tie, legIndex) && (
+                                    <button
+                                      type="button"
+                                      className="btn btn-xs btn-ghost"
+                                      onClick={() =>
+                                        update(
+                                          simulateLeaguePhaseLeg(
+                                            cup,
+                                            tie.id,
+                                            legIndex,
+                                            variance
+                                          )
                                         )
-                                      )
-                                    }
+                                      }
+                                    >
+                                      <PiPlay aria-hidden="true" /> Simulate
+                                    </button>
+                                  )}
+                                </div>
+                                <div className="mt-2 flex items-center justify-between gap-2 text-sm">
+                                  <span
+                                    className={`truncate ${
+                                      winnerSide === 'first' ? 'font-black' : ''
+                                    }`}
                                   >
-                                    <PiPlay aria-hidden="true" /> Simulate
-                                  </button>
-                                )}
+                                    <TeamLabel
+                                      teamId={leg.firstTeamId}
+                                      teamsById={teamsById}
+                                    />
+                                  </span>
+                                  {renderLegScore(leg)}
+                                  <span
+                                    className={`truncate text-right ${winnerSide === 'second' ? 'font-black' : ''}`}
+                                  >
+                                    <TeamLabel
+                                      teamId={leg.secondTeamId}
+                                      teamsById={teamsById}
+                                    />
+                                  </span>
+                                </div>
+                                {leg.expectedGoalsFirst !== undefined &&
+                                  leg.firstGoals !== null && (
+                                    <p className="text-xs">
+                                      xG {leg.expectedGoalsFirst.toFixed(2)}–
+                                      {leg.expectedGoalsSecond?.toFixed(2)}
+                                    </p>
+                                  )}
                               </div>
-                              <div className="mt-2 flex items-center justify-between gap-2 text-sm">
-                                <span
-                                  className={
-                                    winnerSide === 'first' ? 'font-black' : ''
-                                  }
-                                >
-                                  {teamName(leg.firstTeamId)}
-                                </span>
-                                {renderLegScore(leg)}
-                                <span
-                                  className={`text-right ${winnerSide === 'second' ? 'font-black' : ''}`}
-                                >
-                                  {teamName(leg.secondTeamId)}
-                                </span>
-                              </div>
-                              {leg.expectedGoalsFirst !== undefined &&
-                                leg.firstGoals !== null && (
-                                  <p className="text-xs">
-                                    xG {leg.expectedGoalsFirst.toFixed(2)}–
-                                    {leg.expectedGoalsSecond?.toFixed(2)}
-                                  </p>
-                                )}
-                            </div>
-                          );
-                        })}
-                      </div>
-                      {!decided && (
-                        <button
-                          type="button"
-                          className="btn btn-primary btn-sm mt-4 w-full"
-                          onClick={() => simulateKnockoutTie(tie.id)}
-                          disabled={
-                            !tie.legs.some((_, legIndex) =>
-                              legPlayable(tie, legIndex)
-                            )
-                          }
-                        >
-                          <PiFastForward aria-hidden="true" /> Simulate{' '}
-                          {tie.id.startsWith('playoff')
-                            ? 'playoff'
-                            : tie.id.startsWith('sf-')
-                              ? 'semi-final'
-                              : 'final'}
-                        </button>
-                      )}
-                      {decided && winner && (
-                        <p className="mt-4 text-sm font-bold">
-                          Winner: {flagEmoji(winner.countryCode)} {winner.name}
-                        </p>
-                      )}
-                    </section>
-                  );
-                })}
+                            );
+                          })}
+                        </div>
+                        {!decided && (
+                          <button
+                            type="button"
+                            className="btn btn-primary btn-sm mt-4 w-full"
+                            onClick={() => simulateKnockoutTie(tie.id)}
+                            disabled={
+                              !tie.legs.some((_, legIndex) =>
+                                legPlayable(tie, legIndex)
+                              )
+                            }
+                          >
+                            <PiFastForward aria-hidden="true" /> Simulate{' '}
+                            {tie.id.startsWith('playoff')
+                              ? 'playoff'
+                              : tie.id.startsWith('sf-')
+                                ? 'semi-final'
+                                : 'final'}
+                          </button>
+                        )}
+                        {decided && winner && (
+                          <p className="mt-4 text-sm font-bold">
+                            Winner: {flagEmoji(winner.countryCode)}{' '}
+                            {winner.name}
+                          </p>
+                        )}
+                      </section>
+                    );
+                  })}
+                </div>
               </section>
             ))}
           </div>

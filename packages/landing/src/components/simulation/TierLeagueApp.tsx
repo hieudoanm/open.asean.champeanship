@@ -239,6 +239,14 @@ export default function TierLeagueApp({
             >
               <PiArrowCounterClockwise aria-hidden="true" /> New league
             </button>
+            <button
+              type="button"
+              className="btn btn-circle btn-ghost btn-sm tooltip"
+              data-tip="Use Random seed to generate a new tournament with different results"
+              aria-label="Tip: use Random seed for new results"
+            >
+              ?
+            </button>
             <div className="ml-auto flex flex-wrap items-center gap-2">
               {info.currentRoundIndex !== null && (
                 <button
@@ -332,7 +340,6 @@ export default function TierLeagueApp({
                   showStats={false}
                   showTabs={false}
                   showRoundSelector={false}
-                  teamsAsList
                   tab={panelTab}
                   onTabChange={setPanelTab}
                   roundIndex={panelRoundIndex}

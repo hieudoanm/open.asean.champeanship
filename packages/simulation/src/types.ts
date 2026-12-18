@@ -196,6 +196,107 @@ export interface LeaguePhaseCupTournament {
   championTeamId?: string;
 }
 
+export type ConferenceLayout = 'EAST_WEST' | 'EAST_WEST_SOUTH_CENTRAL';
+
+export type ConferenceStage =
+  | 'PLAYOFF'
+  | 'ROUND_OF_16'
+  | 'QUARTER_FINALS'
+  | 'SEMI_FINALS'
+  | 'CONFERENCE_FINAL'
+  | 'CHAMPIONSHIP_SEMI_FINAL'
+  | 'FINAL';
+
+export interface ConferenceMatch {
+  id: string;
+  conferenceId?: string;
+  stage: ConferenceStage;
+  matchNumber: number;
+  label: string;
+  status: CupMatchStatus;
+  firstTeamId?: string;
+  secondTeamId?: string;
+  firstSource?: string;
+  secondSource?: string;
+  firstScore?: number;
+  secondScore?: number;
+  extraTimeFirstScore?: number;
+  extraTimeSecondScore?: number;
+  penaltyFirstScore?: number;
+  penaltySecondScore?: number;
+  expectedGoalsFirst?: number;
+  expectedGoalsSecond?: number;
+  winnerTeamId?: string;
+  decidedBy?: DecisionType;
+  firstQualifier?: LeagueQualifier;
+  secondQualifier?: LeagueQualifier;
+  winnerTarget?: { matchId: string; slot: 'first' | 'second' };
+}
+
+export type DivisionId = 'A' | 'B' | 'C' | 'D';
+
+export interface DivisionLeague {
+  id: DivisionId;
+  label: string;
+  league: LeagueTournament;
+}
+
+export interface DivisionalConference {
+  id: string;
+  label: string;
+  divisions: DivisionLeague[];
+}
+
+/** Structured reference from a knockout match side to a league standing
+ * position inside a specific conference division. */
+export interface LeagueQualifier {
+  conferenceId: string;
+  divisionId: DivisionId;
+  position: number;
+}
+
+/** One-season divisional conference championship. Division membership is
+ * fixed for the season; promotion markers are outcomes only and do not move
+ * teams during the tournament. The top four teams in each A division contest
+ * the conference knockout. */
+export interface DivisionalTournament {
+  format: 'DIVISIONAL_CONFERENCE_TOURNAMENT';
+  id: string;
+  name: string;
+  seed: string;
+  rankingSnapshotDate: string;
+  teams: AseanTeam[];
+  conferences: DivisionalConference[];
+  matches: ConferenceMatch[];
+  status: 'SCHEDULED' | 'IN_PROGRESS' | 'COMPLETED';
+  championTeamId?: string;
+}
+
+export interface ConferenceLeague {
+  id: string;
+  label: string;
+  league: LeagueTournament;
+}
+
+/** AFC conference championship: 47 AFC member associations playing a single
+ * round robin inside geographically allocated conferences. One conference has
+ * an odd number of teams and therefore one bye in every round. Each conference
+ * uses play-in matches to complete its knockout bracket, and conference winners
+ * advance to the cross-conference finale. */
+export interface ConferenceTournament {
+  format: 'CONFERENCE_TOURNAMENT';
+  layout: ConferenceLayout;
+  id: string;
+  name: string;
+  seed: string;
+  rankingSnapshotDate: string;
+  teams: AseanTeam[];
+  conferences: ConferenceLeague[];
+  matches: ConferenceMatch[];
+  status: 'SCHEDULED' | 'IN_PROGRESS' | 'COMPLETED';
+  championTeamId?: string;
+}
+
 export type EastAsiaCupRound =
   'QUALIFYING' | 'ROUND_OF_16' | 'QUARTER_FINALS' | 'SEMI_FINALS' | 'FINAL';
 
@@ -236,5 +337,54 @@ export interface EastAsiaCupTournament {
   rounds: Record<EastAsiaCupRound, string[]>;
   status: 'SCHEDULED' | 'IN_PROGRESS' | 'COMPLETED';
   currentRound: EastAsiaCupRound;
+  championTeamId?: string;
+}
+
+export type ConferenceCupRound =
+  | 'QUALIFYING'
+  | 'ROUND_OF_32'
+  | 'ROUND_OF_16'
+  | 'QUARTER_FINALS'
+  | 'SEMI_FINALS'
+  | 'FINAL';
+
+export interface ConferenceCupMatch {
+  id: string;
+  round: ConferenceCupRound;
+  matchNumber: number;
+  label: string;
+  status: CupMatchStatus;
+  firstTeamId?: string;
+  secondTeamId?: string;
+  firstSource?: string;
+  secondSource?: string;
+  firstScore?: number;
+  secondScore?: number;
+  extraTimeFirstScore?: number;
+  extraTimeSecondScore?: number;
+  penaltyFirstScore?: number;
+  penaltySecondScore?: number;
+  expectedGoalsFirst?: number;
+  expectedGoalsSecond?: number;
+  winnerTeamId?: string;
+  decidedBy?: DecisionType;
+}
+
+/** Four-conference AFC cup: 47 teams seeded by FIFA rank. Seeds 1–17 advance
+ * directly to the round of 32; seeds 18–47 play 15 qualifying ties whose
+ * winners fill the remaining round-of-32 slots. Then single-elimination
+ * round of 32 → round of 16 → quarter-finals → semi-finals → neutral final —
+ * every tie single-leg and decisive. */
+export interface ConferenceCupTournament {
+  format: 'CONFERENCE_CUP';
+  id: string;
+  name: string;
+  seed: string;
+  rankingSnapshotDate: string;
+  teams: AseanTeam[];
+  matches: ConferenceCupMatch[];
+  rounds: Record<ConferenceCupRound, string[]>;
+  status: 'SCHEDULED' | 'IN_PROGRESS' | 'COMPLETED';
+  currentRound: ConferenceCupRound;
   championTeamId?: string;
 }

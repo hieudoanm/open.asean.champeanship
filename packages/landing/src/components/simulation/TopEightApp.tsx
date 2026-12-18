@@ -218,6 +218,14 @@ export default function TopEightApp() {
             >
               <PiArrowCounterClockwise aria-hidden="true" /> New tournament
             </button>
+            <button
+              type="button"
+              className="btn btn-circle btn-ghost btn-sm tooltip"
+              data-tip="Use Random seed to generate a new tournament with different results"
+              aria-label="Tip: use Random seed for new results"
+            >
+              ?
+            </button>
             <div className="ml-auto flex flex-wrap items-center gap-2">
               {!info.playoff.complete &&
                 info.playoff.currentRoundIndex !== null && (
@@ -296,7 +304,7 @@ export default function TopEightApp() {
                 className="border-base-300 flex items-center gap-2 rounded-xl border px-3 py-2 text-sm font-semibold"
               >
                 <span aria-hidden="true">{flagEmoji(team.countryCode)}</span>
-                {team.name}
+                <span className="truncate">{team.name}</span>
                 <span className="text-xs">#{team.fifaRank}</span>
               </div>
             ))}

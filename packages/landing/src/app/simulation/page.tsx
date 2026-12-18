@@ -1,23 +1,27 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import {
+  PiArrowLeft,
   PiArrowRight,
   PiDivide,
   PiGitBranch,
+  PiGlobeHemisphereEast,
+  PiMapTrifold,
   PiRanking,
   PiRepeat,
+  PiRows,
   PiTrophy
 } from 'react-icons/pi';
 
 export const metadata: Metadata = {
   title: 'Simulator',
   description:
-    'Nine deterministic formats: six ASEAN championship formats plus three expanded East Asia + ASEAN variants.'
+    'Deterministic championship formats: ASEAN and East Asia leagues and cups plus AFC conference systems.'
 };
 
 const groups = [
   {
-    title: 'League',
+    title: 'ASEAN Championship (League)',
     description:
       'Round-robin formats where every result shapes a standings table.',
     formats: [
@@ -48,7 +52,7 @@ const groups = [
     ]
   },
   {
-    title: 'Cup',
+    title: 'ASEAN Championship (Cup)',
     description:
       'Decisive knockout formats beginning with the same seeded preliminary round.',
     formats: [
@@ -79,7 +83,7 @@ const groups = [
     ]
   },
   {
-    title: 'East Asia',
+    title: 'ASEAN + East Asia Championship',
     description:
       'The same three formats expanded to 20 teams — 11 ASEAN plus nine East Asian associations.',
     formats: [
@@ -108,12 +112,84 @@ const groups = [
           'Seeds 1–12 enter the round of 16; seeds 13–20 contest four qualifying ties before a decisive knockout.'
       }
     ]
+  },
+  {
+    title: 'AFC East–West Conferences',
+    description:
+      'Two-conference AFC formats with conference round robins or seeded divisions.',
+    formats: [
+      {
+        href: '/simulation/conferences/east-west/1-division',
+        icon: PiGlobeHemisphereEast,
+        name: '1 Division',
+        tagline: '47 teams · 2 conferences · 529 league matches',
+        description:
+          'East and West conference round robins with playoff play-ins and a cross-conference final.'
+      },
+      {
+        href: '/simulation/conferences/east-west/2-division',
+        icon: PiMapTrifold,
+        name: '2 Division',
+        tagline: '47 teams · Elite/Challenger × 2',
+        description:
+          'East and West each split into Elite and Challenger divisions — Challenger top two auto-promote with positions 3–6 contesting a promotion playoff and Elite bottom three demote; Elite top two reach the semi-finals directly while positions 3–6 play playoffs, then conference champions meet in the final.'
+      },
+      {
+        href: '/simulation/conferences/east-west/3-division',
+        icon: PiRows,
+        name: '3 Division',
+        tagline: '47 teams · 6 divisions · 161 league matches',
+        description:
+          'East 8/8/8 and West 8/8/7 across Divisions A–C — promotion outcomes marked, Division A top four reach the conference knockout.'
+      },
+      {
+        href: '/simulation/conferences/east-west/4-division',
+        icon: PiRows,
+        name: '4 Division',
+        tagline: '47 teams · 8 divisions · 115 league matches',
+        description:
+          'Divisions A–D inside each conference — top two of each lower division promote, bottom two of each upper division relegate; Division A leaders meet in cross-conference semi-finals.'
+      }
+    ]
+  },
+  {
+    title: 'East · West · Southeast · Central South Conference',
+    description: 'Four-conference AFC formats preserving the subfederations.',
+    formats: [
+      {
+        href: '/simulation/conferences/east-west-south-central/1-division',
+        icon: PiMapTrifold,
+        name: '1 Division',
+        tagline: '47 teams · 4 conferences',
+        description:
+          'Four conferences preserving AFC subfederations — single round robins with playoff play-ins and a cross-conference final.'
+      },
+      {
+        href: '/simulation/conferences/east-west-south-central/2-division',
+        icon: PiMapTrifold,
+        name: '2 Division',
+        tagline: '47 teams · Elite/Challenger × 4',
+        description:
+          'Each conference split into Elite and Challenger — promotions, relegations, and an Elite top-two cross-conference knockout.'
+      },
+      {
+        href: '/simulation/conferences/east-west-south-central/cup',
+        icon: PiTrophy,
+        name: 'Cup',
+        tagline: '47 teams · 46 matches',
+        description:
+          'One seeded single-elimination cup — seeds 1–17 advance to the round of 32; seeds 18–47 play 15 qualifying ties.'
+      }
+    ]
   }
 ];
 
 export default function SimulationPage() {
   return (
     <main className="mx-auto w-full max-w-6xl px-4 py-12">
+      <Link href="/" className="btn btn-ghost btn-sm -ml-2 mb-4">
+        <PiArrowLeft aria-hidden="true" /> Back to home
+      </Link>
       <p className="text-sm font-semibold tracking-[0.25em] uppercase">
         Simulator
       </p>
@@ -121,9 +197,9 @@ export default function SimulationPage() {
         Choose a championship format
       </h1>
       <p className="mt-4 max-w-2xl">
-        Six deterministic formats over the 11 ASEAN teams, plus three expanded
-        variants over a combined 20-team East Asia field — all seeded by FIFA
-        ranking. Pick one and simulate round by round or all at once.
+        ASEAN and East Asia championship formats plus AFC conference systems —
+        all seeded by FIFA ranking. Pick one and simulate round by round or all
+        at once.
       </p>
 
       <div className="mt-12 grid gap-12">

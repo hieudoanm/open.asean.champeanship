@@ -10,13 +10,13 @@ import {
   simulateCupMatch,
   simulateCupRound,
   simulateWholeCup,
-  type AseanTeam,
   type CupMatch,
   type CupRound,
   type CupTournament
 } from '@open.asean.championship/simulation';
 import type { ReactNode } from 'react';
-import { flagEmoji } from '@/lib/flags';
+import { KnockoutMatchCard } from './KnockoutMatchCard';
+import { TeamLabel } from './TeamLabel';
 import { useEffect, useRef, useState } from 'react';
 import {
   PiArrowCounterClockwise,
@@ -31,23 +31,6 @@ import {
 const randomSeed = () =>
   `asean-cup-${Date.now().toString(36)}-${Math.floor(Math.random() * 1e6).toString(36)}`;
 
-const sideLabel = (
-  teamId: string | undefined,
-  source: string | undefined,
-  teamsById: Map<string, AseanTeam>
-): string => {
-  if (!teamId) return source ?? 'TBD';
-  const team = teamsById.get(teamId);
-  return team ? `${flagEmoji(team.countryCode)} ${team.name}` : 'Unknown';
-};
-
-const decisionLabel = (match: CupMatch): string => {
-  if (match.decidedBy === 'PENALTIES')
-    return `Pens ${match.penaltyFirstScore}–${match.penaltySecondScore}`;
-  if (match.decidedBy === 'EXTRA_TIME') return 'After extra time';
-  return 'Regulation';
-};
-
 export function CupMatchCard({
   cup,
   match,
@@ -58,13 +41,6 @@ export function CupMatchCard({
   onSimulate: (matchId: string) => void;
 }) {
   const teamsById = new Map(cup.teams.map((team) => [team.id, team]));
-  const firstName = sideLabel(match.firstTeamId, match.firstSource, teamsById);
-  const secondName = sideLabel(
-    match.secondTeamId,
-    match.secondSource,
-    teamsById
-  );
-  const completed = match.status === 'COMPLETED';
   const sequence = cupRoundSequence(cup);
   const roundIndex = sequence.indexOf(match.round);
   const currentRoundIndex = sequence.indexOf(cup.currentRound);
@@ -74,70 +50,12 @@ export function CupMatchCard({
     roundIndex <= currentRoundIndex;
 
   return (
-    <article
-      className={`border-base-300 bg-base-100 rounded-2xl border p-3 shadow-sm ${
-        match.status === 'NOT_REQUIRED' ? 'opacity-55' : ''
-      }`}
-    >
-      <div className="mb-2 flex items-center justify-between gap-2 text-xs">
-        <span>{match.label}</span>
-      </div>
-      <div className="grid grid-cols-[1fr_auto] items-center gap-3">
-        <div className="grid gap-2">
-          <div className="flex items-center justify-between gap-3">
-            <span
-              className={
-                completed && match.winnerTeamId === match.firstTeamId
-                  ? 'font-black'
-                  : ''
-              }
-            >
-              {firstName}
-            </span>
-            {completed && (
-              <strong className="text-lg">{match.firstScore}</strong>
-            )}
-          </div>
-          <div className="flex items-center justify-between gap-3">
-            <span
-              className={
-                completed && match.winnerTeamId === match.secondTeamId
-                  ? 'font-black'
-                  : ''
-              }
-            >
-              {secondName}
-            </span>
-            {completed && (
-              <strong className="text-lg">{match.secondScore}</strong>
-            )}
-          </div>
-        </div>
-        {canSimulate ? (
-          <button
-            type="button"
-            className="btn btn-xs"
-            onClick={() => onSimulate(match.id)}
-          >
-            Simulate
-          </button>
-        ) : completed ? (
-          <span className="badge badge-primary badge-sm">
-            {decisionLabel(match)}
-          </span>
-        ) : match.status === 'NOT_REQUIRED' ? (
-          <span className="badge badge-ghost badge-sm">If needed</span>
-        ) : (
-          <span className="badge badge-ghost badge-sm">Waiting</span>
-        )}
-      </div>
-      {completed && (
-        <p className="mt-2 text-xs">
-          xG {match.expectedGoalsFirst?.toFixed(2)}–
-          {match.expectedGoalsSecond?.toFixed(2)}
-        </p>
-      )}
-    </article>
+    <KnockoutMatchCard
+      match={match}
+      teamsById={teamsById}
+      canSimulate={canSimulate}
+      onSimulate={() => onSimulate(match.id)}
+    />
   );
 }
 
@@ -362,6 +280,14 @@ export default function CupShell({
           >
             <PiArrowCounterClockwise aria-hidden="true" /> New cup
           </button>
+          <button
+            type="button"
+            className="btn btn-circle btn-ghost btn-sm tooltip"
+            data-tip="Use Random seed to generate a new tournament with different results"
+            aria-label="Tip: use Random seed for new results"
+          >
+            ?
+          </button>
           <div className="ml-auto flex flex-wrap items-center gap-2">
             {!info.complete && (
               <button
@@ -431,11 +357,9 @@ export default function CupShell({
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <h3 className="text-lg font-bold">
-                      {flagEmoji(team.countryCode)} {team.name}
+                      <TeamLabel team={team} />
                     </h3>
-                    <p className="text-sm">
-                      ASEAN seed {index + 1} · {team.countryCode}
-                    </p>
+                    <p className="text-sm">ASEAN seed {index + 1}</p>
                   </div>
                   <span className="badge badge-primary">
                     FIFA #{team.fifaRank}

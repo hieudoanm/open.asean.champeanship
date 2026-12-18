@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import {
+  PiArrowLeft,
   PiArrowRight,
   PiDivide,
   PiGitBranch,
@@ -43,6 +44,9 @@ const formats = [
 export default function EastAsiaPage() {
   return (
     <main className="mx-auto w-full max-w-6xl px-4 py-12">
+      <Link href="/simulation" className="btn btn-ghost btn-sm -ml-2 mb-4">
+        <PiArrowLeft aria-hidden="true" /> Back to Simulator
+      </Link>
       <p className="text-sm font-semibold tracking-[0.25em] uppercase">
         East Asia + ASEAN
       </p>

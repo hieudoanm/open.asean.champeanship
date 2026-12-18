@@ -21,16 +21,20 @@ import {
   createDoubleEliminationCup,
   createLeague,
   createTieredLeague,
+  conferenceCupInfo,
+  createFourConferenceCup,
   cupInfo,
   eastAsiaCupInfo,
   leagueInfo,
   leagueStandings,
   ratingsFor,
   roundRobinSchedule,
+  simulateConferenceCupRound,
   simulateCupMatch,
   simulateEastAsiaCupRound,
   simulateWholeEastAsiaCup,
   simulateLeagueMatch,
+  simulateWholeConferenceCup,
   simulateWholeCup,
   simulateWholeLeague,
   simulateWholeTieredLeague,
@@ -653,5 +657,252 @@ describe('east asia formats', () => {
     expect(run()).toEqual(run());
     const leagueRun = () => simulateWholeLeague(createEastAsiaLeague('ea-det'));
     expect(leagueRun()).toEqual(leagueRun());
+  });
+});
+
+describe('east–west four-division championship', () => {
+  it('splits each conference into Divisions A–D with near-equal sizes', async () => {
+    const { createEastWestFourDivisionChampionship } =
+      await import('../src/divisions.js');
+    const tournament = createEastWestFourDivisionChampionship('ew4-test');
+    expect(tournament.conferences).toHaveLength(2);
+    for (const conference of tournament.conferences) {
+      expect(conference.divisions.map((d) => d.id)).toEqual([
+        'A',
+        'B',
+        'C',
+        'D'
+      ]);
+      const sizes = conference.divisions.map((d) => d.league.teams.length);
+      const total = sizes.reduce((a, b) => a + b, 0);
+      for (const size of sizes) {
+        expect(Math.abs(size - total / 4)).toBeLessThanOrEqual(1);
+      }
+    }
+    const east = tournament.conferences.find((c) => c.id === 'east');
+    const west = tournament.conferences.find((c) => c.id === 'west');
+    expect(east?.divisions.map((d) => d.league.teams.length)).toEqual([
+      6, 6, 6, 6
+    ]);
+    expect(west?.divisions.map((d) => d.league.teams.length)).toEqual([
+      6, 6, 6, 5
+    ]);
+  });
+
+  it('fields two cross-conference semi-finals and a final fed by Division A qualifiers', async () => {
+    const {
+      createEastWestFourDivisionChampionship,
+      simulateWholeDivisionalChampionship,
+      divisionalChampionshipInfo
+    } = await import('../src/divisions.js');
+    const tournament = createEastWestFourDivisionChampionship('ew4-test');
+    expect(tournament.matches.map((m) => m.stage)).toEqual([
+      'CHAMPIONSHIP_SEMI_FINAL',
+      'CHAMPIONSHIP_SEMI_FINAL',
+      'FINAL'
+    ]);
+    const csf1 = tournament.matches.find((m) => m.id === 'ew4-csf-1');
+    expect(csf1?.firstSource).toBe('East Division A #1');
+    expect(csf1?.secondSource).toBe('West Division A #2');
+
+    const done = simulateWholeDivisionalChampionship(tournament);
+    const info = divisionalChampionshipInfo(done);
+    expect(info.complete).toBe(true);
+    expect(done.championTeamId).toBeDefined();
+    const final = done.matches.find((m) => m.stage === 'FINAL');
+    expect(done.championTeamId).toBe(final?.winnerTeamId);
+    // Semi-final winners must come from Division A standings.
+    for (const match of done.matches.filter(
+      (m) => m.stage === 'CHAMPIONSHIP_SEMI_FINAL'
+    )) {
+      for (const teamId of [match.firstTeamId, match.secondTeamId]) {
+        const inDivisionA = tournament.conferences.some((conference) =>
+          conference.divisions
+            .find((d) => d.id === 'A')
+            ?.league.teams.some((team) => team.id === teamId)
+        );
+        expect(inDivisionA).toBe(true);
+      }
+    }
+  });
+});
+
+describe('four-conference two-division championship', () => {
+  it('splits every conference into Elite and Challenger', async () => {
+    const { createSouthCentralTwoDivisionChampionship } =
+      await import('../src/divisions.js');
+    const tournament = createSouthCentralTwoDivisionChampionship('sc2-test');
+    expect(tournament.conferences.map((c) => c.id)).toEqual([
+      'east',
+      'west',
+      'south',
+      'central'
+    ]);
+    for (const conference of tournament.conferences) {
+      expect(conference.divisions.map((d) => d.label)).toEqual([
+        'Elite',
+        'Challenger'
+      ]);
+      const [elite, challenger] = conference.divisions.map(
+        (d) => d.league.teams.length
+      );
+      expect(elite).toBe(Math.ceil((elite + challenger) / 2));
+    }
+    const east = tournament.conferences.find((c) => c.id === 'east');
+    expect(east?.divisions.map((d) => d.league.teams.length)).toEqual([6, 5]);
+  });
+
+  it('fields a cross-conference quarter-final, semi-final and final bracket', async () => {
+    const {
+      createSouthCentralTwoDivisionChampionship,
+      simulateWholeDivisionalChampionship,
+      divisionalChampionshipInfo
+    } = await import('../src/divisions.js');
+    const tournament = createSouthCentralTwoDivisionChampionship('sc2-test');
+    expect(tournament.matches).toHaveLength(7);
+    expect(
+      tournament.matches.filter((m) => m.stage === 'QUARTER_FINALS')
+    ).toHaveLength(4);
+    const qf1 = tournament.matches.find((m) => m.id === 'sc2-qf-1');
+    expect(qf1?.firstSource).toBe('East Elite #1');
+    expect(qf1?.secondSource).toBe('Southeast Elite #2');
+
+    const done = simulateWholeDivisionalChampionship(tournament);
+    const info = divisionalChampionshipInfo(done);
+    expect(info.complete).toBe(true);
+    const final = done.matches.find((m) => m.stage === 'FINAL');
+    expect(done.championTeamId).toBe(final?.winnerTeamId);
+    // Every knockout participant must come from an Elite division.
+    for (const match of done.matches.filter((m) => m.stage !== 'FINAL')) {
+      for (const teamId of [match.firstTeamId, match.secondTeamId]) {
+        if (!teamId) continue;
+        const inElite = tournament.conferences.some((conference) =>
+          conference.divisions
+            .find((d) => d.id === 'A')
+            ?.league.teams.some((team) => team.id === teamId)
+        );
+        expect(inElite).toBe(true);
+      }
+    }
+  });
+
+  it('is deterministic for the same seed', async () => {
+    const {
+      createEastWestFourDivisionChampionship,
+      createSouthCentralTwoDivisionChampionship,
+      simulateWholeDivisionalChampionship
+    } = await import('../src/divisions.js');
+    const run = () =>
+      simulateWholeDivisionalChampionship(
+        createEastWestFourDivisionChampionship('det')
+      );
+    expect(run()).toEqual(run());
+    const runSc = () =>
+      simulateWholeDivisionalChampionship(
+        createSouthCentralTwoDivisionChampionship('det')
+      );
+    expect(runSc()).toEqual(runSc());
+  });
+});
+
+describe('four-conference cup', () => {
+  it('builds the qualifying + round-of-32 shell with correct slot counts', async () => {
+    const { createFourConferenceCup } = await import('../src/confcup.js');
+    const cup = createFourConferenceCup('afccup');
+    expect(cup.matches).toHaveLength(46);
+    expect(cup.rounds.QUALIFYING).toHaveLength(15);
+    expect(cup.rounds.ROUND_OF_32).toHaveLength(16);
+    expect(cup.rounds.ROUND_OF_16).toHaveLength(8);
+    expect(cup.rounds.QUARTER_FINALS).toHaveLength(4);
+    expect(cup.rounds.SEMI_FINALS).toHaveLength(2);
+    expect(cup.rounds.FINAL).toHaveLength(1);
+
+    // Seeds 1–17 are placed in the round of 32; the 15 qualifier slots wait.
+    const r32 = cup.matches.filter((m) => m.round === 'ROUND_OF_32');
+    const pendingSlots = r32.filter((m) => !m.firstTeamId || !m.secondTeamId);
+    expect(pendingSlots).toHaveLength(15);
+    const placedSeeds = r32
+      .flatMap((m) => [m.firstSource, m.secondSource])
+      .filter((s): s is string => Boolean(s?.startsWith('Seed')));
+    expect(placedSeeds).toHaveLength(17);
+  });
+
+  it('propagates qualifying winners into the round of 32 and completes', async () => {
+    const {
+      createFourConferenceCup,
+      simulateConferenceCupRound,
+      simulateWholeConferenceCup,
+      conferenceCupInfo
+    } = await import('../src/confcup.js');
+    let cup = createFourConferenceCup('afccup-run');
+    cup = simulateConferenceCupRound(cup, 'QUALIFYING');
+    const r32 = cup.matches.filter((m) => m.round === 'ROUND_OF_32');
+    expect(r32.every((m) => m.firstTeamId && m.secondTeamId)).toBe(true);
+
+    cup = simulateWholeConferenceCup(cup);
+    const info = conferenceCupInfo(cup);
+    expect(info.complete).toBe(true);
+    expect(info.matchesPlayed).toBe(46);
+    expect(cup.championTeamId).toBeDefined();
+    const final = cup.matches.find((m) => m.id === 'afccup-f-1');
+    expect(cup.championTeamId).toBe(final?.winnerTeamId);
+  });
+
+  it('is deterministic for the same seed', async () => {
+    const { createFourConferenceCup, simulateWholeConferenceCup } =
+      await import('../src/confcup.js');
+    const run = () =>
+      simulateWholeConferenceCup(createFourConferenceCup('afccup-det'));
+    expect(run()).toEqual(run());
+  });
+});
+
+describe('east–west two-division championship', () => {
+  it('splits each conference into Elite and Challenger divisions', async () => {
+    const { createEastWestTwoDivisionChampionship } =
+      await import('../src/divisions.js');
+    const tournament = createEastWestTwoDivisionChampionship('ew2-det');
+    expect(tournament.conferences).toHaveLength(2);
+    for (const conference of tournament.conferences) {
+      expect(conference.divisions.map((d) => d.id)).toEqual(['A', 'B']);
+      expect(conference.divisions.map((d) => d.label)).toEqual([
+        'Elite',
+        'Challenger'
+      ]);
+    }
+    const sizes = tournament.conferences.map((conference) =>
+      conference.divisions.map((division) => division.league.teams.length)
+    );
+    expect(sizes).toEqual([
+      [12, 12],
+      [12, 11]
+    ]);
+    expect(tournament.matches.map((m) => m.id)).toEqual([
+      'ew2-east-p-1',
+      'ew2-east-p-2',
+      'ew2-east-sf-1',
+      'ew2-east-sf-2',
+      'ew2-east-cf-1',
+      'ew2-west-p-1',
+      'ew2-west-p-2',
+      'ew2-west-sf-1',
+      'ew2-west-sf-2',
+      'ew2-west-cf-1',
+      'ew2-f-1'
+    ]);
+  });
+
+  it('is deterministic for the same seed', async () => {
+    const {
+      createEastWestTwoDivisionChampionship,
+      simulateWholeDivisionalChampionship
+    } = await import('../src/divisions.js');
+    const run = () =>
+      simulateWholeDivisionalChampionship(
+        createEastWestTwoDivisionChampionship('ew2-run')
+      );
+    const done = run();
+    expect(done).toEqual(run());
+    expect(done.championTeamId).toBeDefined();
   });
 });

@@ -27,26 +27,41 @@
 - FR-9 Compute standings (3–1–0, documented tiebreak chain) and progress
   info (`leagueInfo`, `tieredLeagueInfo`, `topEightInfo`, `cupInfo`,
   `leaguePhaseCupInfo`).
+- FR-9a East Asia formats (`eastasia.ts`): 20-team all-league, tiered
+  (Elite/Challengers) and cup with a qualifying round for seeds 13–20.
+- FR-9b Conference formats (`conferences.ts`): East–West and
+  East/West/Southeast/Central South layouts with conference round robins,
+  playoff play-ins, conference brackets and a cross-conference final.
+- FR-9c Divisional formats (`divisions.ts`): seeded multi-division
+  variants with season-only promotion/relegation markers and qualifier
+  propagation into knockout.
+- FR-9d Four-conference cup (`confcup.ts`): 47 teams; seeds 1–17
+  auto-advance to the round of 32 while seeds 18–47 play 15 qualifying
+  ties, then single-elimination round of 32 → final.
 
 ### Landing (`packages/landing`)
 
-- FR-10 Marketing page at `/` with an FAQ-style accordion detailing all
-  six formats.
-- FR-11 Format chooser hubs at `/simulation`, `/simulation/league` and
-  `/simulation/cup`.
-- FR-12 Six playable apps with: simulate round / simulate all / per-match
-  simulate, seed control + random seed, JSON export/import, new tournament.
+- FR-10 Marketing page at `/` with an accordion detailing all sixteen
+  formats.
+- FR-11 Format chooser hubs at `/simulation` and per-group pages
+  (`/simulation/league`, `/simulation/cup`, `/simulation/east-asia`,
+  `/simulation/conferences` plus per-section division choosers).
+- FR-12 Sixteen playable simulators with: simulate round / simulate all
+  / per-match simulate, seed control + random seed, JSON export/import,
+  new tournament.
 - FR-13 Persist each tournament to `localStorage` and restore on load.
 - FR-14 Standings, fixtures (round picker + bye display), and team cards.
 - FR-15 Static export (`output: 'export'`) deployable to GitHub Pages.
 
 ### Data (`packages/data`)
 
-- FR-16 Extract the 11 ASEAN teams from the sibling
-  `open.fifa.world.cup` `rankings.ts` (override via `FIFA_RANKINGS_TS`).
-- FR-17 Emit `csv/asean_teams.csv`, `asean_teams.json`, and regenerate
-  `packages/simulation/src/rankings.ts`.
-- FR-18 Mirror the JSON into `packages/landing/src/data/` during
+- FR-16 Extract team pools from the sibling `open.fifa.world.cup`
+  `rankings.ts` (override via `FIFA_RANKINGS_TS`): 11 ASEAN
+  (`sync_asean.py`), all 46 AFC (`sync_asian.py`), 20 East Asia + ASEAN
+  (`sync_east_asean.py`) and 47 conference teams (`sync_conferences.py`).
+- FR-17 Emit `csv/*_teams.csv`, `json/*_teams.json`, and regenerate
+  `packages/simulation/src/{rankings,asian-rankings,east-asia-rankings,conference-rankings}.ts`.
+- FR-18 Mirror all JSON files into `packages/landing/src/data/` during
   dev/build via `sync-data.mjs`.
 
 ## Non-functional

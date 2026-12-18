@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import EastAsiaLeagueApp from '@/components/simulation/EastAsiaLeagueApp';
+import SimulationHeader from '@/components/simulation/SimulationHeader';
 
 export const metadata: Metadata = {
   title: 'East Asia All-League Simulator',
@@ -7,6 +8,16 @@ export const metadata: Metadata = {
     'Simulate the complete 20-team East Asia + ASEAN single round robin — 19 rounds, 190 matches.'
 };
 
-export default function EastAsiaLeaguePage() {
-  return <EastAsiaLeagueApp />;
+export default function Page() {
+  return (
+    <>
+      <SimulationHeader
+        title="East Asia all league"
+        description="The complete 20-team East Asia + ASEAN single round robin — 19 rounds, 190 matches, no byes."
+        backHref="/simulation/east-asia"
+        backLabel="East Asia"
+      />
+      <EastAsiaLeagueApp />
+    </>
+  );
 }

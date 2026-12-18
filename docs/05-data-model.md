@@ -194,17 +194,87 @@ interface LeagueStanding {
 Sort order: points → GD → GF → better FIFA rank → name (fully
 deterministic).
 
+## East Asia cup
+
+```ts
+interface EastAsiaCupTournament {
+  format: 'EAST_ASIA_CUP';
+  teams: AseanTeam[]; // 20 teams (11 ASEAN + 9 East Asian)
+  matches: EastAsiaCupMatch[]; // QUALIFYING → R16 → QF → SF → F
+  championTeamId?: string;
+}
+```
+
+East Asia league and tiered formats reuse `LeagueTournament` /
+`TieredLeagueTournament` over the 20-team pool.
+
+## Conference championship
+
+```ts
+type ConferenceLayout = 'EAST_WEST' | 'EAST_WEST_SOUTH_CENTRAL';
+type ConferenceStage =
+  | 'PLAYOFF'
+  | 'ROUND_OF_16'
+  | 'QUARTER_FINALS'
+  | 'SEMI_FINALS'
+  | 'CONFERENCE_FINAL'
+  | 'CHAMPIONSHIP_SEMI_FINAL'
+  | 'FINAL';
+
+interface ConferenceTournament {
+  format: 'CONFERENCE_TOURNAMENT';
+  layout: ConferenceLayout;
+  teams: AseanTeam[]; // 47 AFC member associations
+  conferences: ConferenceLeague[]; // each wraps a LeagueTournament
+  matches: ConferenceMatch[];
+  status: 'SCHEDULED' | 'IN_PROGRESS' | 'COMPLETED';
+  championTeamId?: string;
+}
+
+interface ConferenceMatch {
+  id: string;
+  conferenceId?: string; // set for conference-scoped stages
+  stage: ConferenceStage;
+  // slots, scores, ET/pens, winnerTeamId, decidedBy — same shape as CupMatch
+  firstQualifier?: LeagueQualifier; // structured league-standing reference
+  secondQualifier?: LeagueQualifier;
+  winnerTarget?: { matchId: string; slot: 'first' | 'second' };
+}
+
+interface LeagueQualifier {
+  conferenceId: string;
+  divisionId: DivisionId;
+  position: number;
+}
+```
+
+## Divisional championship
+
+```ts
+type DivisionId = 'A' | 'B' | 'C' | 'D';
+
+interface DivisionalTournament {
+  format: 'DIVISIONAL_CONFERENCE_TOURNAMENT';
+  teams: AseanTeam[]; // 47 AFC member associations
+  conferences: DivisionalConference[]; // each holds DivisionLeague[]
+  matches: ConferenceMatch[];
+  status: 'SCHEDULED' | 'IN_PROGRESS' | 'COMPLETED';
+  championTeamId?: string;
+}
+
+interface DivisionalConference {
+  id: string;
+  label: string;
+  divisions: DivisionLeague[]; // { id: DivisionId; label; league }
+}
+```
+
+Division membership is fixed for the season — promotion/relegation are
+reported as outcomes (top-N markers) and never move teams mid-tournament.
+
 ## Persistence
 
 Tournaments serialize to plain JSON (all fields JSON-safe) and persist in
-`localStorage`:
-
-| App              | Key                         | Shape                      |
-| ---------------- | --------------------------- | -------------------------- |
-| League           | `asean-league-v1`           | `LeagueTournament`         |
-| Tiered           | `asean-tiered-league-v3`    | `TieredLeagueTournament`   |
-| Top eight        | `asean-top-eight-v1`        | `TopEightTournament`       |
-| League-phase cup | `asean-league-phase-cup-v4` | `LeaguePhaseCupTournament` |
-| Cup              | `asean-cup-v1`              | `CupTournament`            |
+`localStorage` under per-format keys (`asean-*`, `east-asia-*`, `afc-*`).
 
 Import/export uses the same JSON via file download/upload.

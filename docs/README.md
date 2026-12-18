@@ -1,6 +1,6 @@
 # Documentation
 
-Numbered spec series for open.asean.champeashing.
+Numbered spec series for open.asean.championship.
 
 | #   | Document                                         | Contents                                         |
 | --- | ------------------------------------------------ | ------------------------------------------------ |

@@ -7,6 +7,7 @@ import {
 } from '@open.asean.championship/simulation';
 import { useState } from 'react';
 import { flagEmoji } from '@/lib/flags';
+import { TeamLabel } from './TeamLabel';
 
 type LeaguePanelTab = 'standings' | 'fixtures' | 'teams';
 
@@ -16,10 +17,11 @@ interface LeaguePanelProps {
   showStats?: boolean;
   showTabs?: boolean;
   showRoundSelector?: boolean;
-  teamsAsList?: boolean;
   teamBadges?: Record<string, string>;
   teamGroups?: { id: string; label: string; teamIds: string[] }[];
   standingsPreviewCount?: number;
+  teamTints?: Partial<Record<string, 'success' | 'error' | 'warning'>>;
+  teamNameOverrides?: Record<string, string>;
   tab?: LeaguePanelTab;
   onTabChange?: (tab: LeaguePanelTab) => void;
   roundIndex?: number;
@@ -32,10 +34,11 @@ export default function LeaguePanel({
   showStats = true,
   showTabs = true,
   showRoundSelector = true,
-  teamsAsList = false,
   teamBadges,
   teamGroups,
   standingsPreviewCount,
+  teamTints,
+  teamNameOverrides,
   tab: controlledTab,
   onTabChange,
   roundIndex: controlledRoundIndex,
@@ -62,6 +65,8 @@ export default function LeaguePanel({
       ? standings.slice(0, standingsPreviewCount)
       : standings;
   const teamsById = new Map(league.teams.map((team) => [team.id, team]));
+  const displayName = (teamId: string | undefined, fallback?: string) =>
+    (teamId && teamNameOverrides?.[teamId]) || fallback || 'TBD';
   const selectedRound =
     league.rounds[Math.min(roundIndex, league.rounds.length - 1)];
   const champion = info.championTeamId
@@ -86,17 +91,23 @@ export default function LeaguePanel({
           </div>
         )}
         <div className="grid items-center gap-3 sm:grid-cols-[1fr_auto_1fr_auto]">
-          <div className="sm:text-right">
+          <div className="truncate sm:text-right">
             <strong>
-              {flagEmoji(first?.countryCode)} {first?.name}
+              <TeamLabel
+                team={first}
+                name={displayName(match.firstTeamId, first?.name)}
+              />
             </strong>
           </div>
           <div className="bg-primary text-primary-content min-w-20 rounded-xl px-4 py-2 text-center text-xl font-black">
             {played ? `${match.firstGoals}–${match.secondGoals}` : 'vs'}
           </div>
-          <div>
+          <div className="truncate">
             <strong>
-              {flagEmoji(second?.countryCode)} {second?.name}
+              <TeamLabel
+                team={second}
+                name={displayName(match.secondTeamId, second?.name)}
+              />
             </strong>
           </div>
           {!played ? (
@@ -120,43 +131,47 @@ export default function LeaguePanel({
     );
   };
 
-  const renderTeamCard = (
-    team: (typeof league.teams)[number],
-    index: number
+  const renderTeamsTable = (
+    entries: { team: (typeof league.teams)[number]; index: number }[]
   ) => (
-    <article
-      key={team.id}
-      className="border-base-300 bg-base-100 rounded-2xl border p-4"
-    >
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <h3 className="flex items-center gap-2 text-lg font-bold">
-            <span>
-              {flagEmoji(team.countryCode)} {team.name}
-            </span>
-            {teamBadges?.[team.id] && (
-              <span className="badge badge-ghost badge-xs">
-                Group {teamBadges[team.id]}
-              </span>
-            )}
-          </h3>
-          <p className="text-sm">
-            Seed {index + 1} · {team.countryCode}
-          </p>
-        </div>
-        <span className="badge badge-primary">FIFA #{team.fifaRank}</span>
-      </div>
-      <div className="mt-4 grid grid-cols-2 gap-2 text-sm">
-        <div className="bg-base-100 border border-base-300 rounded-xl p-3">
-          <span>Points</span>
-          <strong className="block">{team.totalPoints.toFixed(1)}</strong>
-        </div>
-        <div className="bg-base-100 border border-base-300 rounded-xl p-3">
-          <span>Rated matches</span>
-          <strong className="block">{team.ratedMatches}</strong>
-        </div>
-      </div>
-    </article>
+    <section className="border-base-300 mt-3 overflow-x-auto rounded-2xl border">
+      <table className="table table-sm">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Team</th>
+            <th>Code</th>
+            <th>FIFA</th>
+            <th>Pts</th>
+            <th>Rated</th>
+          </tr>
+        </thead>
+        <tbody>
+          {entries.map(({ team, index }) => (
+            <tr key={team.id}>
+              <td>{index + 1}</td>
+              <td>
+                <div className="flex items-center gap-2 font-semibold">
+                  <span className="truncate">
+                    {flagEmoji(team.countryCode)}{' '}
+                    {displayName(team.id, team.name)}
+                  </span>
+                  {teamBadges?.[team.id] && (
+                    <span className="badge badge-ghost badge-xs">
+                      Group {teamBadges[team.id]}
+                    </span>
+                  )}
+                </div>
+              </td>
+              <td>{team.countryCode}</td>
+              <td>{team.fifaRank}</td>
+              <td>{team.totalPoints.toFixed(1)}</td>
+              <td>{team.ratedMatches}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
   );
 
   const selectedFixtures = selectedRound.matches.map((match, matchIndex) => ({
@@ -228,35 +243,50 @@ export default function LeaguePanel({
               </tr>
             </thead>
             <tbody>
-              {visibleStandings.map((row) => (
-                <tr
-                  key={row.teamId}
-                  className={row.rank === 1 && info.complete ? 'font-bold' : ''}
-                >
-                  <td>{row.rank}</td>
-                  <td>
-                    <div className="flex items-center gap-2 font-semibold">
-                      <span>
-                        {flagEmoji(row.countryCode)} {row.teamName}
-                      </span>
-                      {teamBadges?.[row.teamId] && (
-                        <span className="badge badge-ghost badge-xs">
-                          Group {teamBadges[row.teamId]}
+              {visibleStandings.map((row) => {
+                const championRow = row.rank === 1 && info.complete;
+                const tint = championRow
+                  ? 'bg-green-100'
+                  : teamTints?.[row.teamId] === 'success'
+                    ? 'bg-green-100'
+                    : teamTints?.[row.teamId] === 'warning'
+                      ? 'bg-yellow-100'
+                      : teamTints?.[row.teamId] === 'error'
+                        ? 'bg-red-100'
+                        : '';
+                return (
+                  <tr
+                    key={row.teamId}
+                    className={`${tint} ${championRow ? 'font-bold' : ''}`}
+                  >
+                    <td>{row.rank}</td>
+                    <td>
+                      <div className="flex items-center gap-2 font-semibold">
+                        <span className="truncate">
+                          {flagEmoji(row.countryCode)}{' '}
+                          {displayName(row.teamId, row.teamName)}
                         </span>
-                      )}
-                    </div>
-                    <div className="text-xs">FIFA #{row.fifaRank}</div>
-                  </td>
-                  <td>{row.played}</td>
-                  <td>
-                    {row.wins}/{row.draws}/{row.losses}
-                  </td>
-                  <td>{row.goalsFor}</td>
-                  <td>{row.goalsAgainst}</td>
-                  <td>{row.goalDifference}</td>
-                  <td className="font-black">{row.points}</td>
-                </tr>
-              ))}
+                        {teamBadges?.[row.teamId] && (
+                          <span className="badge badge-ghost badge-xs">
+                            Group {teamBadges[row.teamId]}
+                          </span>
+                        )}
+                      </div>
+                      <div className="text-xs">FIFA #{row.fifaRank}</div>
+                    </td>
+                    <td>{row.played}</td>
+                    <td>
+                      <span className="text-green-600">{row.wins}</span>/
+                      <span>{row.draws}</span>/
+                      <span className="text-red-600">{row.losses}</span>
+                    </td>
+                    <td>{row.goalsFor}</td>
+                    <td>{row.goalsAgainst}</td>
+                    <td>{row.goalDifference}</td>
+                    <td className="font-black">{row.points}</td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
           {standingsPreviewCount &&
@@ -331,33 +361,26 @@ export default function LeaguePanel({
         (teamGroups ? (
           <div className="mt-4 grid items-start gap-6 xl:grid-cols-2">
             {teamGroups.map((group) => {
-              const teams = group.teamIds
+              const entries = group.teamIds
                 .map((teamId) => teamsById.get(teamId))
                 .filter((team): team is NonNullable<typeof team> =>
                   Boolean(team)
-                );
+                )
+                .map((team) => ({
+                  team,
+                  index: league.teams.findIndex((entry) => entry.id === team.id)
+                }));
               return (
                 <section key={group.id}>
                   <h3 className="text-xl font-black">{group.label}</h3>
-                  <p className="mt-1 text-sm">{teams.length} teams</p>
-                  <div className="mt-3 grid gap-3">
-                    {teams.map((team) =>
-                      renderTeamCard(
-                        team,
-                        league.teams.findIndex((entry) => entry.id === team.id)
-                      )
-                    )}
-                  </div>
+                  <p className="mt-1 text-sm">{entries.length} teams</p>
+                  {renderTeamsTable(entries)}
                 </section>
               );
             })}
           </div>
         ) : (
-          <section
-            className={`mt-4 grid gap-3 ${teamsAsList ? 'grid-cols-1' : 'sm:grid-cols-2 lg:grid-cols-3'}`}
-          >
-            {league.teams.map((team, index) => renderTeamCard(team, index))}
-          </section>
+          renderTeamsTable(league.teams.map((team, index) => ({ team, index })))
         ))}
     </>
   );

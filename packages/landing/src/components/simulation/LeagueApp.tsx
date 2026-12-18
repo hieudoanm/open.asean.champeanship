@@ -189,6 +189,14 @@ export default function LeagueApp({
             >
               <PiArrowCounterClockwise aria-hidden="true" /> {newLabel}
             </button>
+            <button
+              type="button"
+              className="btn btn-circle btn-ghost btn-sm tooltip"
+              data-tip="Use Random seed to generate a new tournament with different results"
+              aria-label="Tip: use Random seed for new results"
+            >
+              ?
+            </button>
             <div className="ml-auto flex flex-wrap items-center gap-2">
               {info.currentRoundIndex !== null && (
                 <button

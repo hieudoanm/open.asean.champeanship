@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Copy the canonical ASEAN teams JSON from packages/data into the landing.
+// Copy the canonical teams JSON from packages/data into the landing.
 // Runs automatically on `pnpm dev`/`pnpm build` (see package.json scripts).
 
 import { copyFileSync, mkdirSync } from 'node:fs';
@@ -11,8 +11,13 @@ const repoRoot = resolve(landingRoot, '../..');
 const targetDir = resolve(landingRoot, 'src/data');
 mkdirSync(targetDir, { recursive: true });
 
-for (const name of ['asean_teams.json', 'east_asia_teams.json']) {
-  const source = resolve(repoRoot, 'packages/data', name);
+for (const name of [
+  'asean_teams.json',
+  'asian_teams.json',
+  'east_asia_teams.json',
+  'conference_teams.json'
+]) {
+  const source = resolve(repoRoot, 'packages/data/json', name);
   const target = resolve(targetDir, name);
   copyFileSync(source, target);
   console.log(`wrote ${target}`);

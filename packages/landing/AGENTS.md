@@ -1,6 +1,6 @@
 # AGENTS.md — packages/landing
 
-Next.js 16 static-export application for the ASEAN championship simulator. Routes are `/`, `/simulation`, `/simulation/league`, `/simulation/league/all`, `/simulation/league/tier`, `/simulation/cup`, `/simulation/cup/single`, and `/simulation/cup/double`. UI state is persisted in browser localStorage; all competition logic comes from `@open.asean.championship/simulation`.
+Next.js 16 static-export application for the ASEAN championship simulator. Routes are `/` plus `/simulation` hubs and leaf simulators: `/simulation/league/{all,tier,top8}`, `/simulation/cup/{single,double,league}`, `/simulation/east-asia/{league,tier,cup}`, `/simulation/conferences/east-west/{1,3,4}-division` and `/simulation/conferences/east-west-south-central/{1,2}-division`. UI state is persisted in browser localStorage; all competition logic comes from `@open.asean.championship/simulation`.
 
 Keep `output: "export"` and the production `/open.asean.championship` base path. Use the monochrome DaisyUI theme, with red reserved for errors. Validate with `pnpm --filter @open.asean.championship/landing typecheck`, `lint`, `test`, `test:e2e`, and a root `pnpm build` after changes.
 

@@ -2,16 +2,27 @@
 
 ## Product
 
-**open.asean.champeashing** is a deterministic ASEAN football championship
+**open.asean.championship** is a deterministic football championship
 simulator. It combines the frozen FIFA world-ranking snapshot used by
 `open.fifa.world.cup` with a framework-free TypeScript engine and a static
-Next.js site, letting anyone replay an entire ASEAN championship — league or
-cup — in the browser with a single seed.
+Next.js site, letting anyone replay entire championships — ASEAN leagues and
+cups, 20-team East Asia variants, and five AFC-wide conference systems — in
+the browser with a single seed.
 
 ## Field
 
-Exactly **11 teams** — the ASEAN associations present in the FIFA ranking
-snapshot, ordered by FIFA rank:
+Three team pools, all drawn from the same FIFA ranking snapshot and ordered
+by FIFA rank:
+
+- **ASEAN** — exactly **11 teams**, the ASEAN associations present in the
+  snapshot (the league-phase cup adds invited Australia as a 12th side).
+- **East Asia + ASEAN** — **20 teams**: the 11 ASEAN sides plus nine East
+  Asian associations (Japan, South Korea, China, Hong Kong, North Korea,
+  Chinese Taipei, Macau, Mongolia, Guam).
+- **AFC** — **47 teams**: every AFC member association, grouped into
+  conferences (East–West, or East / West / Southeast / Central South).
+
+The ASEAN eleven:
 
 | #   | Team        | FIFA rank (snapshot 2026-11-18) |
 | --- | ----------- | ------------------------------- |
@@ -32,18 +43,32 @@ truth.)
 
 ## Formats
 
-| Format             | Route                     | Structure                                                                                             | Matches    |
-| ------------------ | ------------------------- | ----------------------------------------------------------------------------------------------------- | ---------- |
-| League — All       | `/simulation/league/all`  | Single round robin, 11 rounds, one bye per round                                                      | 55         |
-| League — Tier      | `/simulation/league/tier` | Elite = ranks 1–6, Challenger = ranks 7–11; double round robin each                                   | 50 (30+20) |
-| League — top 8     | `/simulation/league/top8` | Ranks 1–7 auto + ranks 8–11 playoff → top-8 single round robin                                        | 34 (6+28)  |
-| Cup — single       | `/simulation/cup/single`  | Preliminary round → QF → SF → F                                                                       | 10         |
-| Cup — double       | `/simulation/cup/double`  | Same seeding; double-elim bracket from QF, GF + reset                                                 | 17–18      |
-| Cup — league phase | `/simulation/cup/league`  | Two odd/even-seeded groups of 6; combined table → 1–2 auto + 3–6 playoffs → one-legged SF + neutral F | 30 + 5     |
+| Format              | Route                                                        | Structure                                                                                                                                    | Matches    |
+| ------------------- | ------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| League — All        | `/simulation/league/all`                                     | Single round robin, 11 rounds, one bye per round                                                                                             | 55         |
+| League — Tier       | `/simulation/league/tier`                                    | Elite = ranks 1–6, Challenger = ranks 7–11; double round robin each                                                                          | 50 (30+20) |
+| League — top 8      | `/simulation/league/top8`                                    | Ranks 1–7 auto + ranks 8–11 playoff → top-8 single round robin                                                                               | 34 (6+28)  |
+| Cup — single        | `/simulation/cup/single`                                     | Preliminary round → QF → SF → F                                                                                                              | 10         |
+| Cup — double        | `/simulation/cup/double`                                     | Same seeding; double-elim bracket from QF, GF + reset                                                                                        | 17–18      |
+| Cup — league phase  | `/simulation/cup/league`                                     | Two odd/even-seeded groups of 6; combined table → 1–2 auto + 3–6 playoffs → one-legged SF + neutral F                                        | 30 + 5     |
+| East Asia — All     | `/simulation/east-asia/league`                               | Single round robin over 20 teams (11 ASEAN + 9 East Asian)                                                                                   | 190        |
+| East Asia — Tier    | `/simulation/east-asia/tier`                                 | Elite (top 10) + Challengers (bottom 10), single RR each                                                                                     | 45 + 45    |
+| East Asia — Cup     | `/simulation/east-asia/cup`                                  | Seeds 1–12 to R16; seeds 13–20 play four qualifying ties                                                                                     | 19         |
+| AFC East–West 1-div | `/simulation/conferences/east-west/1-division`               | East 23 / West 24 conference RR; 1–12 auto, 13–20 playoffs; conference brackets + final                                                      | 529 + KO   |
+| AFC East–West 3-div | `/simulation/conferences/east-west/3-division`               | A/B/C per conference (8/8/8, 8/8/7); Division A top 4 → conference knockout                                                                  | 161 + KO   |
+| AFC East–West 2-div | `/simulation/conferences/east-west/2-division`               | Elite/Challenger per conference (12/12, 12/11); Ch top 2 + 3–6 playoff promote, El bottom 3 demote; top 2 auto + 3–6 playoffs → conf SF/CF/F | 253 + KO   |
+| AFC East–West 4-div | `/simulation/conferences/east-west/4-division`               | A–D per conference (6/6/6/6, 6/6/6/5); adjacent promotion/relegation; A top 2 → cross-conf SF                                                | 115 + KO   |
+| AFC 4-conf 1-div    | `/simulation/conferences/east-west-south-central/1-division` | East/West/Southeast/Central South RR; 1–6 auto, 7–10 playoffs; cross-conf final                                                              | 253 + KO   |
+| AFC 4-conf 2-div    | `/simulation/conferences/east-west-south-central/2-division` | Elite/Challenger per conference; Elite top 2 → cross-conf QF/SF/F                                                                            | 115 + KO   |
+| AFC 4-conf cup      | `/simulation/conferences/east-west-south-central/cup`        | Seeds 1–17 → R32; seeds 18–47 play 15 qualifying ties; single-elim R32→F                                                                     | 46         |
 
-Format chooser hubs: `/simulation` (League vs Cup, six formats),
-`/simulation/league` (All / Tier / Top 8) and `/simulation/cup`
-(Single / Double / League phase).
+Format chooser hubs: `/simulation` (five groups, sixteen formats),
+`/simulation/league` (All / Tier / Top 8), `/simulation/cup`
+(Single / Double / League phase), `/simulation/east-asia`
+(All / Tier / Cup), `/simulation/conferences` (East–West /
+East · West · Southeast · Central South), `/simulation/conferences/east-west`
+(1 / 2 / 3 / 4 divisions) and `/simulation/conferences/east-west-south-central`
+(1 / 2 divisions / cup).
 
 ### League rules
 
@@ -132,7 +157,7 @@ tournament bit-for-bit — a load-bearing invariant covered by tests.
 
 ## Scope
 
-- In scope: engine, six playable formats, landing UI, data pipeline,
+- In scope: engine, sixteen playable formats, landing UI, data pipeline,
   docs, CI.
 - Out of scope: real fixtures, real-world results, multi-user, server
   persistence (state lives in the browser only).

@@ -8,7 +8,7 @@ formats or ports.
 1. **Scaffold** — pnpm + Turborepo workspace, Next.js 16 static-export
    landing, TypeScript strict configs, ESLint, Prettier, Husky hooks,
    commitlint, Renovate.
-2. **Data pipeline** — `packages/data` uv project + `sync_rankings.py`
+2. **Data pipeline** — `packages/data` uv project + `sync_asean.py`/`sync_asian.py`/`sync_east_asean.py`
    extracting 11 ASEAN teams from the upstream FIFA snapshot into
    CSV/JSON and generated `src/rankings.ts`; `sync-data.mjs` mirror into
    the landing.

@@ -16,8 +16,8 @@ pnpm rankings:sync           # refresh rankings from upstream (uv)
 Landing-specific:
 
 ```bash
-pnpm --filter @open.asean.champeashing/landing test:e2e   # playwright
-pnpm --filter @open.asean.champeashing/landing dev        # next dev
+pnpm --filter @open.asean.championship/landing test:e2e   # playwright
+pnpm --filter @open.asean.championship/landing dev        # next dev
 ```
 
 Data-specific (`packages/data`, uv-managed):
@@ -25,8 +25,8 @@ Data-specific (`packages/data`, uv-managed):
 ```bash
 cd packages/data
 uv sync                                  # create .venv from uv.lock
-uv run python sync_rankings.py           # regenerate all outputs
-FIFA_RANKINGS_TS=/path/to/rankings.ts uv run python sync_rankings.py
+uv run python sync_asean.py && uv run python sync_asian.py && uv run python sync_east_asean.py  # regenerate all outputs
+FIFA_RANKINGS_TS=/path/to/rankings.ts pnpm rankings:sync
 ```
 
 ## Pipeline order

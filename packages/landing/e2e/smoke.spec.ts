@@ -14,15 +14,15 @@ test('league simulator completes the 55-match round robin', async ({
   await expect(page.getByText('Thailand').first()).toBeVisible();
 });
 
-test('tiered league simulator completes both round robins', async ({
+test('tiered league simulator completes both Elite and Challenger round robins', async ({
   page
 }) => {
   await page.goto('/simulation/league/tier');
   await expect(
     page.getByRole('button', { name: 'Simulate round 1' })
   ).toBeVisible({ timeout: 30_000 });
-  await expect(page.getByText('Tier 1').first()).toBeVisible();
-  await expect(page.getByText('Tier 2').first()).toBeVisible();
+  await expect(page.getByText('Elite').first()).toBeVisible();
+  await expect(page.getByText('Challenger').first()).toBeVisible();
 
   await page.getByRole('button', { name: 'Simulate league' }).click();
   await expect(page.getByText('25/25')).toBeVisible({ timeout: 30_000 });

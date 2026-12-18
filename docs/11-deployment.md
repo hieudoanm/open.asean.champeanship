@@ -2,7 +2,7 @@
 
 ## Target
 
-GitHub Pages at `https://hieudoanm.github.io/open.asean.champeashing/`
+GitHub Pages at `https://hieudoanm.github.io/open.asean.championship/`
 — static export only, no server.
 
 ## Build
@@ -16,8 +16,8 @@ pnpm build        # turbo: simulation dist → landing static export (out/)
 
 ```ts
 output: 'export',
-basePath: NODE_ENV === 'production' ? '/open.asean.champeashing' : '',
-assetPrefix: NODE_ENV === 'production' ? '/open.asean.champeashing' : '',
+basePath: NODE_ENV === 'production' ? '/open.asean.championship' : '',
+assetPrefix: NODE_ENV === 'production' ? '/open.asean.championship' : '',
 ```
 
 Local dev serves at `/` (no basePath); production assets resolve under the
@@ -34,11 +34,11 @@ repo path. Keep `output: 'export'` — no API routes or server features.
 
 ```bash
 pnpm build
-pnpm --filter @open.asean.champeashing/landing exec serve out
+pnpm --filter @open.asean.championship/landing exec serve out
 # or any static server pointed at packages/landing/out with the basePath
 ```
 
-Note: `out/` uses absolute asset paths under `/open.asean.champeashing`,
+Note: `out/` uses absolute asset paths under `/open.asean.championship`,
 so serve it at that path prefix (e.g. `serve -s out` with a rewrite or a
 GitHub Pages-like host).
 

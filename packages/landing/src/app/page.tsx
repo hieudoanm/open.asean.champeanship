@@ -6,9 +6,12 @@ import {
   PiBracketsCurly,
   PiDivide,
   PiGitBranch,
+  PiGlobeHemisphereEast,
   PiLightning,
+  PiMapTrifold,
   PiRanking,
   PiRepeat,
+  PiRows,
   PiSoccerBall,
   PiTable,
   PiTrophy,
@@ -25,12 +28,12 @@ const features = [
   },
   {
     icon: PiRepeat,
-    title: 'Three league formats',
-    text: 'Choose the complete 11-team round robin, a two-tier double round robin, or the top-eight format with an auto-qualify plus playoff structure — plus 20-team East Asia variants.'
+    title: 'League formats',
+    text: 'Choose the complete 11-team round robin, an Elite/Challenger double round robin, or the top-eight format with an auto-qualify plus playoff structure — plus 20-team East Asia variants.'
   },
   {
     icon: PiTrophy,
-    title: 'Three cup formats',
+    title: 'Cup formats',
     text: 'Choose single or double elimination, or a grouped league phase with Australia as the invited guest — every league-phase cup tie is decisive. A 20-team qualifying cup covers East Asia too.'
   },
   {
@@ -42,7 +45,9 @@ const features = [
 
 const formatGroups = [
   {
-    title: 'League',
+    title: 'ASEAN Championship (League)',
+    description:
+      'Round-robin formats where every result shapes a standings table.',
     formats: [
       {
         href: '/simulation/league/all',
@@ -50,31 +55,33 @@ const formatGroups = [
         name: 'All',
         tagline: '11 teams · 11 rounds · 55 matches',
         description:
-          'The complete single round robin: every ASEAN side meets every other once across 11 rounds with one bye per round. Classic 3/1/0 scoring, all matches neutral.',
+          'The complete single round robin — every ASEAN side meets every other once in one table, with one bye per round.',
         gamesPerTeam: '10 matches + 1 bye each'
       },
       {
         href: '/simulation/league/tier',
         icon: PiDivide,
         name: 'Tier',
-        tagline: '6 + 5 teams · 10 rounds · 50 matches',
+        tagline: 'Two tiers · 10 rounds · 50 matches',
         description:
-          'The top six FIFA-ranked teams form the Elite tier and the bottom five form the Challenger tier. Each plays a double round robin — every pair meets twice — with both advancing in lockstep rounds.',
+          'Elite (ranks 1–6) and Challenger (ranks 7–11) each play a double round robin in lockstep rounds.',
         gamesPerTeam: 'Elite: 10 each · Challenger: 8 each + 2 byes'
       },
       {
         href: '/simulation/league/top8',
         icon: PiRanking,
         name: 'Top 8',
-        tagline: '34 matches · qualifying + final',
+        tagline: '7 auto + playoff · 6 matches',
         description:
-          'Ranks 1–7 auto-qualify. Ranks 8–11 play a three-round qualifying round robin (6 matches) for the eighth berth, then the resulting top eight play a seven-round single round robin final (28 matches) to crown the champion.',
+          'Ranks 1–7 auto-qualify; ranks 8–11 play a round robin, with the winner taking the eighth berth.',
         gamesPerTeam: 'Auto-qualified: 7 each · Playoff teams: 3–10'
       }
     ]
   },
   {
-    title: 'Cup',
+    title: 'ASEAN Championship (Cup)',
+    description:
+      'Decisive knockout formats beginning with the same seeded preliminary round.',
     formats: [
       {
         href: '/simulation/cup/single',
@@ -82,7 +89,7 @@ const formatGroups = [
         name: 'Single elimination',
         tagline: '11 teams · 10 matches · one loss ends it',
         description:
-          'The seeded knockout: top five teams receive byes, seeds 6–11 contest three preliminary ties (6v11, 7v10, 8v9), then quarter-finals, semi-finals and a final — one leg each, extra time and penalties when level.',
+          'A seeded knockout where the top five receive byes, seeds 6–11 contest three preliminary ties, and every tie is decisive.',
         gamesPerTeam: '1–4 (prelim losers 1, champion 4)'
       },
       {
@@ -91,22 +98,24 @@ const formatGroups = [
         name: 'Double elimination',
         tagline: '11 teams · 17–18 matches · two losses to eliminate',
         description:
-          'Same seeding, but from the quarter-finals a full winners-and-losers bracket gives every team a second chance. The preliminary round stays single-elimination, and the grand final can require a bracket reset.',
+          'A winners-and-losers bracket from the quarter-finals. Preliminary losers are out immediately; the grand final can require a reset.',
         gamesPerTeam: '1–6 (prelim losers 1, deep bracket runs up to 6)'
       },
       {
         href: '/simulation/cup/league',
         icon: PiTable,
         name: 'League phase',
-        tagline: '12 teams · 30 league matches + knockout',
+        tagline: '12 teams · two groups of 6 · 30 league matches',
         description:
-          '11 ASEAN teams plus invited Australia are split by odd/even seeds into two groups of six and play only inside their group — 5 rounds, 30 matches. One combined table decides: positions 1–2 auto-advance to one-off semi-finals, positions 3–6 play playoffs (3v6, 4v5), then a neutral final.',
+          'Twelve teams in two groups of six. One combined table sends positions 1–2 to the semi-finals and positions 3–6 to playoffs.',
         gamesPerTeam: '5–8 (5 league matches + 0–3 knockout)'
       }
     ]
   },
   {
-    title: 'East Asia',
+    title: 'ASEAN + East Asia Championship',
+    description:
+      'The same three formats expanded to 20 teams — 11 ASEAN plus nine East Asian associations.',
     formats: [
       {
         href: '/simulation/east-asia/league',
@@ -114,7 +123,7 @@ const formatGroups = [
         name: 'All',
         tagline: '20 teams · 19 rounds · 190 matches',
         description:
-          'The complete single round robin across the combined 20-team field — 11 ASEAN plus Japan, South Korea, China, Hong Kong, North Korea, Chinese Taipei, Macau, Mongolia and Guam.',
+          'The complete single round robin across the combined region — every team meets every other once in one table.',
         gamesPerTeam: '19 matches each'
       },
       {
@@ -123,7 +132,7 @@ const formatGroups = [
         name: 'Tier',
         tagline: '10 + 10 teams · 9 rounds · 45 matches each',
         description:
-          'Elite (top ten seeds) and Challengers (bottom ten) each play a single round robin across the combined field.',
+          'Elite (top ten seeds) and Challengers (bottom ten) each play a single round robin in parallel.',
         gamesPerTeam: '9 matches each'
       },
       {
@@ -132,8 +141,84 @@ const formatGroups = [
         name: 'Cup',
         tagline: '20 teams · 19 matches · qualifying + knockout',
         description:
-          'Seeds 1–12 advance directly to the round of 16; seeds 13–20 contest four qualifying ties (13v20, 14v19, 15v18, 16v17), then quarter-finals, semi-finals and a neutral final — every tie decisive.',
+          'Seeds 1–12 enter the round of 16; seeds 13–20 contest four qualifying ties before a decisive knockout.',
         gamesPerTeam: '1–4 (qualifying losers 1, champion 4)'
+      }
+    ]
+  },
+  {
+    title: 'AFC East–West Conferences',
+    description:
+      'Two-conference AFC formats with conference round robins or seeded divisions.',
+    formats: [
+      {
+        href: '/simulation/conferences/east-west/1-division',
+        icon: PiGlobeHemisphereEast,
+        name: '1 Division',
+        tagline: '47 teams · 2 conferences · 529 league matches',
+        description:
+          'East and West conference round robins with playoff play-ins and a cross-conference final.',
+        gamesPerTeam: 'League ~22–23 + playoff/knockout path'
+      },
+      {
+        href: '/simulation/conferences/east-west/2-division',
+        icon: PiRows,
+        name: '2 Division',
+        tagline: '47 teams · Elite/Challenger × 2 · 253 league matches',
+        description:
+          'East and West each split into Elite and Challenger divisions — Challenger top two auto-promote with positions 3–6 contesting a promotion playoff and Elite bottom three demote; Elite top two reach the semi-finals directly while positions 3–6 play playoffs, then conference champions meet in the final.',
+        gamesPerTeam: 'Varies by division size'
+      },
+      {
+        href: '/simulation/conferences/east-west/3-division',
+        icon: PiRows,
+        name: '3 Division',
+        tagline: '47 teams · 6 divisions · 161 league matches',
+        description:
+          'East 8/8/8 and West 8/8/7 across Divisions A–C — promotion outcomes marked, Division A top four reach the conference knockout.',
+        gamesPerTeam: 'Varies by division size'
+      },
+      {
+        href: '/simulation/conferences/east-west/4-division',
+        icon: PiRows,
+        name: '4 Division',
+        tagline: '47 teams · 8 divisions · 115 league matches',
+        description:
+          'Divisions A–D inside each conference — top two of each lower division promote, bottom two of each upper division relegate; Division A leaders meet in cross-conference semi-finals.',
+        gamesPerTeam: 'Varies by division size'
+      }
+    ]
+  },
+  {
+    title: 'East · West · Southeast · Central South Conference',
+    description: 'Four-conference AFC formats preserving the subfederations.',
+    formats: [
+      {
+        href: '/simulation/conferences/east-west-south-central/1-division',
+        icon: PiMapTrifold,
+        name: '1 Division',
+        tagline: '47 teams · 4 conferences',
+        description:
+          'Four conferences preserving AFC subfederations — single round robins with playoff play-ins and a cross-conference final.',
+        gamesPerTeam: 'League ~10–11 + playoff/knockout path'
+      },
+      {
+        href: '/simulation/conferences/east-west-south-central/2-division',
+        icon: PiMapTrifold,
+        name: '2 Division',
+        tagline: '47 teams · Elite/Challenger × 4',
+        description:
+          'Each conference split into Elite and Challenger — promotions, relegations, and an Elite top-two cross-conference knockout.',
+        gamesPerTeam: 'Varies by division size'
+      },
+      {
+        href: '/simulation/conferences/east-west-south-central/cup',
+        icon: PiTrophy,
+        name: 'Cup',
+        tagline: '47 teams · 46 matches',
+        description:
+          'One seeded single-elimination cup — seeds 1–17 advance to the round of 32; seeds 18–47 play 15 qualifying ties.',
+        gamesPerTeam: '1–6 (qualifying losers 1, champion 6)'
       }
     ]
   }
@@ -145,7 +230,7 @@ export default function HomePage() {
       <section className="mx-auto grid w-full max-w-7xl gap-10 px-4 py-16 lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:py-24">
         <div>
           <p className="mb-4 text-sm font-semibold tracking-[0.25em] uppercase">
-            20 nations · 9 formats · 1 seed
+            47 nations · 14 formats · 1 seed
           </p>
           <h1 className="max-w-4xl text-5xl font-black tracking-tight sm:text-6xl lg:text-7xl">
             Simulate an ASEAN championship from first whistle to trophy.
@@ -153,9 +238,9 @@ export default function HomePage() {
           <p className="mt-6 max-w-2xl text-lg">
             Run an all-in, tiered, or top-eight league, a single- or
             double-elimination cup, or a grouped league-phase cup with an
-            invited guest — plus expanded 20-team variants covering East Asia.
-            FIFA-ranked national teams, a deterministic engine, entirely in your
-            browser.
+            invited guest — plus 20-team East Asia variants and five AFC-wide
+            conference systems across 47 nations. FIFA-ranked teams, a
+            deterministic engine, entirely in your browser.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link href="/simulation" className="btn btn-primary">
@@ -186,7 +271,7 @@ export default function HomePage() {
                 <strong className="block text-2xl">11</strong>teams
               </div>
               <div className="border-base-300 rounded-xl border p-3">
-                <strong className="block text-2xl">9</strong>tournament formats
+                <strong className="block text-2xl">14</strong>tournament formats
               </div>
             </div>
           </div>
@@ -222,12 +307,13 @@ export default function HomePage() {
       </section>
 
       <section className="mx-auto w-full max-w-4xl px-4 py-14">
-        <h2 className="text-3xl font-black tracking-tight">All nine formats</h2>
+        <h2 className="text-3xl font-black tracking-tight">All 16 formats</h2>
         <p className="mt-3">
           The ASEAN formats run on the same 11 teams (plus one invited guest in
           the league-phase cup); the East Asia variants expand the field to 20
-          teams — 11 ASEAN plus nine East Asian associations. Everything is
-          seeded by FIFA ranking and fully deterministic.
+          teams — 11 ASEAN plus nine East Asian associations; the AFC conference
+          formats cover all 47 member associations. Everything is seeded by FIFA
+          ranking and fully deterministic.
         </p>
         <div className="mt-8 flex flex-col gap-10">
           {formatGroups.map((group) => (
@@ -235,6 +321,7 @@ export default function HomePage() {
               <h3 className="text-xl font-black tracking-tight">
                 {group.title}
               </h3>
+              <p className="mt-1 text-sm">{group.description}</p>
               <div className="mt-4 flex flex-col gap-3">
                 {group.formats.map((format) => (
                   <div

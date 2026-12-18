@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import CupApp from '@/components/simulation/CupApp';
+import SimulationHeader from '@/components/simulation/SimulationHeader';
 
 export const metadata: Metadata = {
   title: 'Single-Elimination Cup Simulator',
@@ -7,6 +8,16 @@ export const metadata: Metadata = {
     'Simulate the 11-team ASEAN single-elimination championship cup with preliminary round and top-five byes.'
 };
 
-export default function SingleEliminationCupPage() {
-  return <CupApp />;
+export default function Page() {
+  return (
+    <>
+      <SimulationHeader
+        title="Single elimination"
+        description="11 teams: top five receive byes, seeds 6–11 contest three preliminary ties, then a one-leg knockout to the final."
+        backHref="/simulation/cup"
+        backLabel="Cup formats"
+      />
+      <CupApp />
+    </>
+  );
 }

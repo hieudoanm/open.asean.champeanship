@@ -1,6 +1,6 @@
 # 06 — API Specification
 
-All exports come from `@open.asean.champeashing/simulation`
+All exports come from `@open.asean.championship/simulation`
 (`packages/simulation/src/index.ts` re-exports every module).
 
 ## Constants
@@ -149,3 +149,102 @@ leaguePhaseCupInfo(cup): { league, legsPlayed, legsTotal, tiesDecided,
   SF2 is seed 2 v winner of 3v6.
 - Every playoff, semi-final, and final tie is a single decisive leg; level
   matches trigger extra time then penalties.
+
+## East Asia (`eastasia.ts`)
+
+```ts
+EAST_ASIA_TEAMS: readonly AseanTeam[]       // 20 teams, FIFA-rank order
+createEastAsiaLeague(seed?, teams?): LeagueTournament
+createEastAsiaTieredLeague(seed?, teams?): TieredLeagueTournament
+createEastAsiaCup(seed?, teams?): EastAsiaCupTournament
+simulateEastAsiaCupMatch(cup, matchId, variance?): EastAsiaCupTournament
+simulateEastAsiaCupRound(cup, round, variance?): EastAsiaCupTournament
+simulateWholeEastAsiaCup(cup, variance?): EastAsiaCupTournament
+eastAsiaCupInfo(cup): { matchesPlayed, matchesTotal, complete,
+                        championTeamId?, currentRound }
+```
+
+- The cup fields 20 teams: seeds 1–12 advance to the round of 16; seeds
+  13–20 play four qualifying ties (13v20, 14v19, 15v18, 16v17) whose
+  winners join the round of 16.
+- League and tiered variants reuse the standard league simulators over
+  the 20-team pool (single round robin; Elite top-10 / Challengers
+  bottom-10 tiers).
+
+## Conferences (`conferences.ts`)
+
+```ts
+CONFERENCE_TEAMS: readonly AseanTeam[]     // 47 AFC member associations
+CONFERENCE_STAGE_LABELS: Record<ConferenceStage, string>
+createEastWestConferenceChampionship(seed?, teams?): ConferenceTournament
+createFourConferenceChampionship(seed?, teams?): ConferenceTournament
+simulateConferenceLeagueMatch(t, conferenceId, roundIndex, matchIndex, variance?)
+simulateConferenceLeagueRound(t, roundIndex, variance?)
+simulateWholeConferenceLeague(t, variance?)
+simulateConferenceMatch(t, matchId, variance?)
+simulateConferenceStage(t, stage, variance?)
+simulateEntireConferenceKnockout(t, variance?)
+simulateWholeConferenceChampionship(t, variance?)
+conferenceChampionshipInfo(t): { leagueMatchesPlayed, leagueMatchesTotal,
+  knockoutMatchesPlayed, knockoutMatchesTotal, roundsTotal,
+  currentRoundIndex, currentStage, leagueComplete, complete,
+  championTeamId? }
+```
+
+- `EAST_WEST` layout: East (23, one bye per round) and West (24)
+  conferences; positions 1–12 auto-advance, 13–20 play four playoffs.
+- `EAST_WEST_SOUTH_CENTRAL` layout: East (11, includes Bangladesh `*`),
+  Southeast (12 AFF), West (12 WAFF), Central South (12 CAFA+SAFF);
+  positions 1–6 auto-advance, 7–10 play two playoffs.
+- Knockout matches carry `firstQualifier`/`secondQualifier`
+  (`{conferenceId, divisionId, position}`) or `winnerTarget`
+  (`{matchId, slot}`) references; propagation resolves them as league
+  standings and upstream matches complete.
+
+## Divisional (`divisions.ts`)
+
+```ts
+divisionalStageSequence(tournament): ConferenceStage[]
+createEastWestDivisionChampionship(seed?, teams?): DivisionalTournament   // A/B/C per conference
+createEastWestTwoDivisionChampionship(seed?, teams?): DivisionalTournament // Elite/Challenger ×2 conferences
+createEastWestFourDivisionChampionship(seed?, teams?): DivisionalTournament // A–D per conference
+createSouthCentralTwoDivisionChampionship(seed?, teams?): DivisionalTournament // Elite/Challenger ×4
+simulateDivisionalLeagueMatch(t, conferenceId, divisionId, roundIndex, matchIndex, variance?)
+simulateDivisionalLeagueRound(t, roundIndex, variance?)
+simulateWholeDivisionalLeague(t, variance?)
+simulateDivisionalMatch(t, matchId, variance?)
+simulateDivisionalStage(t, stage, variance?)
+simulateEntireDivisionalKnockout(t, variance?)
+simulateWholeDivisionalChampionship(t, variance?)
+divisionalChampionshipInfo(t): same shape as conferenceChampionshipInfo
+```
+
+- Promotion/relegation are season outcomes only — division membership is
+  fixed; the UI marks top-N (promoted/qualified) and bottom-N (relegated)
+  rows once each division completes.
+- Knockout qualification flows through `LeagueQualifier` references on
+  `ConferenceMatch`.
+
+## Four-conference cup (`confcup.ts`)
+
+```ts
+CONFERENCE_CUP_TEAM_COUNT = 47
+CONFERENCE_CUP_AUTO_SEEDS = 17
+CONFERENCE_CUP_ROUND_SEQUENCE / CONFERENCE_CUP_ROUND_LABELS
+createFourConferenceCup(seed?, teams?): ConferenceCupTournament
+simulateConferenceCupMatch(t, matchId, variance?)
+simulateConferenceCupRound(t, round, variance?)
+simulateWholeConferenceCup(t, variance?)
+conferenceCupInfo(t): { matchesPlayed, matchesTotal, currentRound,
+  currentRoundLabel, complete, championTeamId?, goals, averageGoals }
+```
+
+- Rounds: `QUALIFYING` (15 ties, seeds 18v47 … 32v33) →
+  `ROUND_OF_32` (16) → `ROUND_OF_16` (8) → `QUARTER_FINALS` (4) →
+  `SEMI_FINALS` (2) → `FINAL` (1) — 46 decisive single-leg matches.
+- Seeds 1–17 are placed directly in the round of 32; qualifying winners
+  fill seed slots 18–32 via a seeded bracket order that keeps the top
+  seeds apart until the final.
+- `ConferenceCupMatch` mirrors `EastAsiaCupMatch` (scores, ET, penalties,
+  xG, winner, `decidedBy`); `ConferenceCupTournament` mirrors
+  `EastAsiaCupTournament` with `format: 'CONFERENCE_CUP'`.

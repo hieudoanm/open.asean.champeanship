@@ -1,6 +1,12 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { PiArrowRight, PiRanking, PiRows, PiUsersThree } from 'react-icons/pi';
+import {
+  PiArrowLeft,
+  PiArrowRight,
+  PiRanking,
+  PiRows,
+  PiUsersThree
+} from 'react-icons/pi';
 
 export const metadata: Metadata = {
   title: 'League Formats',
@@ -38,6 +44,9 @@ const formats = [
 export default function LeagueFormatsPage() {
   return (
     <main className="mx-auto w-full max-w-6xl px-4 py-12">
+      <Link href="/simulation" className="btn btn-ghost btn-sm -ml-2 mb-4">
+        <PiArrowLeft aria-hidden="true" /> Back to Simulator
+      </Link>
       <p className="text-sm font-semibold tracking-[0.25em] uppercase">
         League
       </p>
