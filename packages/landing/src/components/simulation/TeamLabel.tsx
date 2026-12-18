@@ -1,4 +1,4 @@
-import type { AseanTeam } from '@open.asean.championship/simulation';
+import type { AseanTeam } from '@open.asian.championship/simulation';
 import { flagEmoji } from '@/lib/flags';
 
 interface TeamLabelProps {

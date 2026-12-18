@@ -4,7 +4,7 @@ import {
   createDoubleEliminationCup,
   type CupRound,
   type CupTournament
-} from '@open.asean.championship/simulation';
+} from '@open.asian.championship/simulation';
 import CupShell, { CupMatchCard, CupRoundColumn } from './CupShell';
 
 const STORAGE_KEY = 'asean-double-elimination-cup-v2';

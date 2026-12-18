@@ -16,8 +16,8 @@ pnpm rankings:sync           # refresh rankings from upstream (uv)
 Landing-specific:
 
 ```bash
-pnpm --filter @open.asean.championship/landing test:e2e   # playwright
-pnpm --filter @open.asean.championship/landing dev        # next dev
+pnpm --filter @open.asian.championship/landing test:e2e   # playwright
+pnpm --filter @open.asian.championship/landing dev        # next dev
 ```
 
 Data-specific (`packages/data`, uv-managed):

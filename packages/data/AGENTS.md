@@ -1,6 +1,6 @@
 # packages/data
 
-Data package for open.asean.championship. Sources teams from the frozen
+Data package for open.asian.championship. Sources teams from the frozen
 FIFA ranking snapshot in the sibling `open.fifa.world.cup` checkout and
 publishes CSV + JSON for the landing. Three datasets, all sorted by FIFA
 rank:

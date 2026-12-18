@@ -1,4 +1,4 @@
-# open.asean.championship
+# open.asian.championship
 
 A deterministic ASEAN football championship simulator built from the architecture of `open.champions.league` and the ranking/match engine conventions of `open.fifa.world.cup`.
 
@@ -53,7 +53,7 @@ pnpm build          # simulation dist + static landing export in packages/landin
 pnpm typecheck
 pnpm lint
 pnpm test
-pnpm --filter @open.asean.championship/landing test:e2e
+pnpm --filter @open.asian.championship/landing test:e2e
 ```
 
 ## Structure

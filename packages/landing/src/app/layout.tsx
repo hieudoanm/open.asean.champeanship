@@ -18,6 +18,7 @@ export const metadata: Metadata = {
   title: { default: SITE_TITLE, template: `%s — ${SITE_NAME}` },
   description: SITE_DESCRIPTION,
   keywords: [
+    'Asian',
     'ASEAN',
     'football',
     'soccer',
@@ -59,7 +60,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
                 className="h-9 w-9"
               />
               <span className="hidden sm:inline">{SITE_NAME}</span>
-              <span className="sm:hidden">ASEAN</span>
+              <span className="sm:hidden">ASIAN</span>
             </Link>
             <div className="flex items-center gap-1">
               <Link href="/simulation" className="btn btn-ghost btn-sm">
@@ -81,7 +82,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         {children}
         <footer className="border-base-300 border-t py-8">
           <div className="mx-auto flex w-full max-w-7xl flex-col gap-2 px-4 text-sm sm:flex-row sm:items-center sm:justify-between">
-            <p>{SITE_NAME} — deterministic ASEAN football simulations.</p>
+            <p>{SITE_NAME} — deterministic Asian football simulations.</p>
             <p>
               Rankings snapshot: FIFA men’s world ranking, 18 November 2026.
             </p>

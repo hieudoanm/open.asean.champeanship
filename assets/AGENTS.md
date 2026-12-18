@@ -1,6 +1,6 @@
 # AGENTS.md — assets
 
-Canonical branding for open.asean.championship.
+Canonical branding for open.asian.championship.
 
 ## Layout
 

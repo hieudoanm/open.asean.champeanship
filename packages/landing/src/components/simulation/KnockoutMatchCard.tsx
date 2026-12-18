@@ -1,6 +1,6 @@
 'use client';
 
-import type { AseanTeam } from '@open.asean.championship/simulation';
+import type { AseanTeam } from '@open.asian.championship/simulation';
 import { PiPlay } from 'react-icons/pi';
 import { TeamLabel } from './TeamLabel';
 

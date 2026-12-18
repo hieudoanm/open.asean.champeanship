@@ -2,7 +2,7 @@
 
 ## Product
 
-**open.asean.championship** is a deterministic football championship
+**open.asian.championship** is a deterministic football championship
 simulator. It combines the frozen FIFA world-ranking snapshot used by
 `open.fifa.world.cup` with a framework-free TypeScript engine and a static
 Next.js site, letting anyone replay entire championships — ASEAN leagues and

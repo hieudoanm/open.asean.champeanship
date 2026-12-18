@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ASEAN_TEAMS } from '@open.asean.championship/simulation';
+import { ASEAN_TEAMS } from '@open.asian.championship/simulation';
 import { flagEmoji } from '@/lib/flags';
 import {
   PiArrowRight,
@@ -233,7 +233,7 @@ export default function HomePage() {
             47 nations · 14 formats · 1 seed
           </p>
           <h1 className="max-w-4xl text-5xl font-black tracking-tight sm:text-6xl lg:text-7xl">
-            Simulate an ASEAN championship from first whistle to trophy.
+            Simulate an Asian championship from first whistle to trophy.
           </h1>
           <p className="mt-6 max-w-2xl text-lg">
             Run an all-in, tiered, or top-eight league, a single- or

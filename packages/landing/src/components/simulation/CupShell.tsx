@@ -13,7 +13,7 @@ import {
   type CupMatch,
   type CupRound,
   type CupTournament
-} from '@open.asean.championship/simulation';
+} from '@open.asian.championship/simulation';
 import type { ReactNode } from 'react';
 import { KnockoutMatchCard } from './KnockoutMatchCard';
 import { TeamLabel } from './TeamLabel';

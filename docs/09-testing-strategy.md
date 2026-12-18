@@ -31,7 +31,7 @@ Coverage areas:
   markers, `LeagueQualifier`/`winnerTarget` propagation, knockout
   completion.
 
-Run: `pnpm --filter @open.asean.championship/simulation test`
+Run: `pnpm --filter @open.asian.championship/simulation test`
 (coverage via `test:coverage` with v8 thresholds).
 
 ## Landing — `packages/landing/e2e/smoke.spec.ts` (Playwright)
@@ -51,7 +51,7 @@ End-to-end against the static build:
    chooser links verified; leaf simulators smoke-tested for the simulate
    controls and completion counters.
 
-Run: `pnpm --filter @open.asean.championship/landing test:e2e`
+Run: `pnpm --filter @open.asian.championship/landing test:e2e`
 (requires `pnpm build` first or the Playwright webServer config).
 
 ## Data pipeline

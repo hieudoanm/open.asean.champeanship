@@ -11,7 +11,7 @@ import {
   simulateWholeConferenceCup,
   type ConferenceCupMatch,
   type ConferenceCupTournament
-} from '@open.asean.championship/simulation';
+} from '@open.asian.championship/simulation';
 import { useEffect, useRef, useState } from 'react';
 import { KnockoutMatchCard } from './KnockoutMatchCard';
 import { TeamLabel } from './TeamLabel';

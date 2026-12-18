@@ -1,5 +1,5 @@
 {
-  "name": "@open.asean.championship/simulation",
+  "name": "@open.asian.championship/simulation",
   "version": "0.0.1",
   "private": true,
   "description": "Deterministic 11-team ASEAN championship league and cup simulation engine",

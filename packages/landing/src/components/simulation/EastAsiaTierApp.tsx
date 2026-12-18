@@ -3,7 +3,7 @@
 import {
   createEastAsiaTieredLeague,
   type TieredLeagueTournament
-} from '@open.asean.championship/simulation';
+} from '@open.asian.championship/simulation';
 import TierLeagueApp from './TierLeagueApp';
 
 export default function EastAsiaTierApp() {

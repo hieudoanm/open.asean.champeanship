@@ -19,7 +19,7 @@ import {
   type ConferenceMatch,
   type DivisionId,
   type DivisionalTournament
-} from '@open.asean.championship/simulation';
+} from '@open.asian.championship/simulation';
 import {
   useCallback,
   useEffect,

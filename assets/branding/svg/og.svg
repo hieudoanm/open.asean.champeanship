@@ -17,9 +17,9 @@
 
   <!-- Wordmark + tagline: right column, clear of the mark (mark ends x=470) -->
   <g font-family="Inter, Arial, Helvetica, sans-serif" fill="#111111">
-    <text x="540" y="350" font-size="110" font-weight="700" letter-spacing="-2">ASEAN Championship</text>
-    <text x="542" y="415" font-size="30">The ASEAN Championship — league &amp; cup simulator.</text>
+    <text x="540" y="350" font-size="110" font-weight="700" letter-spacing="-2">Asian Championship</text>
+    <text x="542" y="415" font-size="30">The Asian Championship — league &amp; cup simulator.</text>
   </g>
 
-  <text x="1150" y="600" text-anchor="end" font-size="20" fill="#111111" font-family="Inter, Arial, Helvetica, sans-serif">hieudoanm.github.io/open.asean.championship</text>
+  <text x="1150" y="600" text-anchor="end" font-size="20" fill="#111111" font-family="Inter, Arial, Helvetica, sans-serif">hieudoanm.github.io/open.asian.championship</text>
 </svg>

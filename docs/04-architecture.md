@@ -3,9 +3,9 @@
 ## Monorepo layout
 
 ```text
-open.asean.championship/
+open.asian.championship/
 ├── packages/
-│   ├── simulation/          # @open.asean.championship/simulation — pure TS engine
+│   ├── simulation/          # @open.asian.championship/simulation — pure TS engine
 │   │   ├── src/
 │   │   │   ├── types.ts       # shared interfaces (AseanTeam, League*, Cup*, Conference*, Divisional*, Scoreline)
 │   │   │   ├── random.ts      # hashString, createRng, poisson, clamp
@@ -23,13 +23,13 @@ open.asean.championship/
 │   │   │   ├── divisions.ts   # seeded multi-division variants + qualifier propagation
 │   │   │   └── confcup.ts     # 47-team four-conference single-elimination cup
 │   │   └── tests/engine.test.ts
-│   ├── landing/             # @open.asean.championship/landing — Next.js 16 static export
+│   ├── landing/             # @open.asian.championship/landing — Next.js 16 static export
 │   │   ├── src/app/           # routes: /, /simulation hubs + 16 leaf format pages
 │   │   ├── src/components/simulation/  # LeagueApp, TierLeagueApp, TopEightApp, LeaguePhaseCupApp, CupApp, DoubleEliminationCupApp, EastAsiaCupApp, ConferenceApp, DivisionalConferenceApp, LeaguePanel, CupShell, TeamLabel, SimulationHeader
 │   │   ├── src/data/*_teams.json        # synced copies of packages/data json/ output
 │   │   ├── scripts/sync-data.mjs       # JSON → src/data on dev/build
 │   │   └── e2e/smoke.spec.ts           # Playwright
-│   └── data/                # open-asean-championship-data — uv Python project
+│   └── data/                # open-asian-championship-data — uv Python project
 │       ├── sync_asean.py       # upstream rankings.ts → csv/json/TS (11 ASEAN)
 │       ├── sync_asian.py       # upstream rankings.ts → csv/json/TS (46 AFC)
 │       ├── sync_east_asean.py  # + East Asian teams → east-asia csv/json/TS (20)

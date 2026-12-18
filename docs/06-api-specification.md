@@ -1,6 +1,6 @@
 # 06 — API Specification
 
-All exports come from `@open.asean.championship/simulation`
+All exports come from `@open.asian.championship/simulation`
 (`packages/simulation/src/index.ts` re-exports every module).
 
 ## Constants

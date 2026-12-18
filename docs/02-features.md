@@ -55,4 +55,4 @@
 - **Immutability** — every simulate function returns a new state object
   (`structuredClone` where needed); React state stays referentially clean.
 - **Static export** — `output: 'export'`, `basePath`/`assetPrefix`
-  `/open.asean.championship` in production only.
+  `/open.asian.championship` in production only.

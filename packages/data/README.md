@@ -1,6 +1,6 @@
 # packages/data
 
-Data package for **open.asean.championship** — extracts the 11 ASEAN
+Data package for **open.asian.championship** — extracts the 11 ASEAN
 associations from the frozen FIFA ranking snapshot in the sibling
 `open.fifa.world.cup` repository and publishes them as CSV + JSON + the
 generated `rankings.ts` the simulation engine consumes.
